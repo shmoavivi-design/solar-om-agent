@@ -1,0 +1,26 @@
+# Live demo scenarios (SPEC §6.4, §13). Adding a scenario = adding an entry here
+# (plus an injection kind in scenarios.py if it needs a new kind of fault).
+
+scenario_1:
+  title: "ממיר נפל — תקלת בידוד"
+  description: "INV-14 (דגם B) מתנתק ב-11:20 עם קוד E-031. בטיחות → דחיפות 'עכשיו'; הסוכן מכין תדריך לטכנאי."
+  inverter: INV-14
+  date: "2026-07-14"
+  fault: {type: trip, start: "11:20", error_code: E-031}
+  checkpoints: ["2026-07-14 10:00", "2026-07-14 12:00", "agent", "approve"]
+
+scenario_2:
+  title: "הגבלת רשת — לא תקלה"
+  description: "מנהל הרשת מגביל את האתר ל-60% בין 13:00 ל-14:30. כל האתר צונח — אבל זו לא תקלה, והסוכן לא מופעל."
+  date: "2026-07-15"
+  curtailment: {start: "13:00", end: "14:30", limit_pct: 60}
+  checkpoints: ["2026-07-15 12:00", "2026-07-15 13:00", "2026-07-15 14:30"]
+
+scenario_3:
+  title: "ירידה בשעות החמות — בעיית קירור"
+  description: "INV-07 (דגם A) מאבד הספק רק כשחם, בזמן גל חום. אף כלל לא מזהה — נכנס למעקב, והסוכן מופעל כשההפסד עובר 500 ₪."
+  inverter: INV-07
+  start_date: "2026-07-14"
+  # Calibrated: watchlist loss ≈ 225 / 390 / 550 ₪ at the three checkpoints (crosses 500 only on 17.7).
+  fault: {type: thermal_derating, threshold_module_temp_c: 60, drop_pct: 7.5}
+  checkpoints: ["2026-07-15 13:00", "2026-07-16 13:00", "2026-07-17 13:00", "agent", "approve"]
