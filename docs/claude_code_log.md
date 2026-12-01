@@ -15,6 +15,7 @@ What Claude Code did at each stage, where it went wrong, and how that was caught
 - **`claude` is not on PATH** on this machine (only the VS Code extension's bundled binary). `config.CLAUDE_BIN` finds it automatically (env var → PATH → extension bundle).
 - **mcp 2.x installed** (not 1.x): the FastMCP API needs to be checked against the current SDK in stage 3.
 - **Open for stage 3:** user-level skills and `~/.claude/CLAUDE.md` may also load into `claude -p`. Need to verify which flags isolate the agent (e.g. disallowing the `Skill` tool, setting-sources).
+  **User requirement:** inspect the stream's `init` event for loaded skills / plugins / memory, and verify the builder skills are NOT loaded into the agent.
 
 ## Stage 1 — synthetic data generator (2026-12-01)
 
