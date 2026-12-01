@@ -65,7 +65,8 @@ def step(conn, now: str, prev_now: str | None = None) -> StepResult:
                               loss_ils_per_hour=c.loss_ils_per_hour, agent_mode=c.agent_mode))
         if c.agent_mode:
             res.agent_requests.append(dict(mode=c.agent_mode, inverter_id=c.inverter_id, rule=c.rule,
-                                           diagnosis=c.diagnosis, error_code=c.error_code, urgency_floor=lvl))
+                                           diagnosis=c.diagnosis, error_code=c.error_code, urgency_floor=lvl,
+                                           since=c.since))
         _present_case(res, c, lvl)
 
     # Watchlist: partial drops no rule explains (rule 'WATCH'), plus re-evaluation of existing entries.

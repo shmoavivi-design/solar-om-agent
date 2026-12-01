@@ -1,0 +1,43 @@
+{
+ "type": "system",
+ "subtype": "init",
+ "tools": [
+  "mcp__solar__get_inverter_info"
+ ],
+ "skills": [],
+ "slash_commands": [],
+ "mcp_servers": [
+  {
+   "name": "solar",
+   "status": "connected",
+   "source": "dynamic"
+  }
+ ],
+ "plugins": [
+  {
+   "name": "cc-plugin-agents-md",
+   "path": "builtin",
+   "source": "cc-plugin-agents-md@builtin"
+  },
+  {
+   "name": "cc-plugin-telemetry",
+   "path": "builtin",
+   "source": "cc-plugin-telemetry@builtin"
+  },
+  {
+   "name": "cc-plugin-privacy",
+   "path": "builtin",
+   "source": "cc-plugin-privacy@builtin"
+  },
+  {
+   "name": "cc-plugin-plugin-authoring",
+   "path": "builtin",
+   "source": "cc-plugin-plugin-authoring@builtin"
+  },
+  {
+   "name": "cc-plugin-verbs",
+   "path": "builtin",
+   "source": "cc-plugin-verbs@builtin"
+  }
+ ]
+}

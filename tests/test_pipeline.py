@@ -49,7 +49,8 @@ def test_scenario1_trip_is_R1_now_with_briefing(baseline, tmp_path):
     (case,) = after.cases
     assert case["rule"] == "R1" and case["error_code"] == "E-031" and case["urgency_floor"] == "now"
     assert after.agent_requests == [dict(mode="briefing", inverter_id="INV-14", rule="R1", diagnosis="inverter_trip",
-                                         error_code="E-031", urgency_floor="now")]
+                                         error_code="E-031", urgency_floor="now",
+                                         since="2026-07-14 11:30")]
     assert any(a["level"] == "red" for a in after.alerts)
 
     comps = {row["component"] for row in conn.execute("SELECT component FROM audit_log WHERE ts = '2026-07-14 12:00'")}

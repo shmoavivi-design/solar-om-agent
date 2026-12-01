@@ -35,7 +35,7 @@ def _model_kw(irr: pd.Series, module: pd.Series) -> pd.Series:
     return irr / 1000 * config.INVERTER_DC_KWP * (1 - physics.TEMP_COEFF * (module - 25)) * physics.INVERTER_EFF
 
 
-def _peer_medians(r: pd.DataFrame) -> pd.DataFrame:
+def peer_medians(r: pd.DataFrame) -> pd.DataFrame:
     """Leave-one-out median of same-model inverters, per (ts, inverter)."""
     out = []
     for model in ("A", "B"):
@@ -57,7 +57,7 @@ def scan(conn, now: str, lookback_days: int = config.SCAN_LOOKBACK_DAYS) -> Scan
         conn, params=(start, now))
     s["clear_sky"] = physics.clear_sky_ghi(pd.DatetimeIndex(pd.to_datetime(s.ts)))
 
-    f = r.merge(s, on="ts").merge(_peer_medians(r), on=["ts", "inverter_id"])
+    f = r.merge(s, on="ts").merge(peer_medians(r), on=["ts", "inverter_id"])
     f = f.sort_values(["inverter_id", "ts"]).reset_index(drop=True)
 
     # --- peer comparison

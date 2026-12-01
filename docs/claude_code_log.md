@@ -82,3 +82,39 @@ What Claude Code did at each stage, where it went wrong, and how that was caught
 - `--disallowedTools` is a deny-list, so it can't keep up with tools that are added later. `--tools ""` is an allow-list: no built-in tools at all, only the MCP server's. That makes "agents only have read-only tools" a structural guarantee, not a hope that `dontAsk` denies the call.
 - `--strict-mcp-config` also removes the account-level claude.ai connectors. Without it, a "read-only" demo agent could see the developer's real mailbox.
 - Interview point: the sandbox isn't the folder. It's the flags plus the environment, verified from the `init` event on every run.
+
+### Stage 3 — rest of the stage (after the isolation check)
+
+**Done**
+- `mcp_server/server.py`: 8 read-only tools (`get_inverter_info`, `get_readings`, `get_incident_history`, `search_manual`, `get_cleaning_history`, `get_weather`, `get_curtailment_orders`, `get_lessons`). DB opened `mode=ro`, all tools marked `readOnlyHint`, and no tool returns data after `DEMO_NOW`. Incidents closed after "now" come back as still open; weather after "today" is labelled forecast (up to 14 days ahead).
+- `agents/runner.py` (`AgentRunner`): isolation flags + clean env. The **`init` event is checked on every run**, and the agent is killed if anything beyond `mcp__solar__*` is loaded. Also: Hebrew step texts (SPEC §9.3) plus a one-line summary of each tool result, a 180 s timeout, `runs/<label>_<ts>.jsonl`, `--resume`, and audit rows (agent_start, isolation_check, one `mcp` row per tool call, agent_finished).
+- `agents/investigator.py`: base input from code (anomaly written with metric keys, metrics list, urgency floor + the code's reasons) → agent → validator → one `--resume` retry with the error list → metric substitution → `runs/<run_id>.result.json`. CLI: `python -m agents.investigator scenario_3` (stage-3 done criterion).
+- `core/metrics.py`, `agents/schemas.py` (investigation + weekly), `agents/prompts/investigator.md` (Hebrew).
+- **Live results:** scenario 3 → `cooling`, confidence high, cites INC-0024 / INC-0033 / L-01 / A-THERMAL, raises `planned_visit` → `next_business_day` (recurring + heat wave), validated on the 1st attempt, ~30 s. Scenario 1 → `insulation`, `now`, "don't reset / reconnect", megger string by string, warranty note, validated.
+
+**Caught / decided**
+- **The agent caught a bug in my metrics.** In the scenario 1 briefing it wrote that the outage-duration and loss-so-far metrics looked too low for the readings it saw. It was right: the pipeline's agent request didn't carry the outage start (`since`), so the duration counted from "now", and the loss rate averaged in a pre-outage reading. Fixed; the scenario 1 numbers are now 30 min / 316 ₪ / 427 ₪ per hour. Interview point: the agent reads raw data independently, so it acts as a cross-check on the code's numbers.
+- **`--json-schema` works with stream-json, but through an extra built-in tool `StructuredOutput`**, which the isolation check rejects. → **Pending the developer's decision** (see "Where we stopped"). Meanwhile the SPEC default is used: a JSON block in the final message → extract → Pydantic.
+- First live run stayed at the floor (`planned_visit`), with cost reasoning, while SPEC §13 expects a raise. Added general guidance to the prompt on when to raise (recurring fault, conditions that will worsen it, warranty). The prompt doesn't force the outcome, and the agent explains its choice either way. Small decision.
+- In both scenarios the agent first wrote the warranty end date without citing the inverter record → validator rejected → the retry fixed it (+15–25 s). Rather than relaxing the rule, the date is now a metric (`{warranty_end_date}`). Scenario 3 then validated on the 1st attempt.
+- `get_weekly_metrics` is deferred to stage 6, where the weekly metrics are computed.
+
+## Stage 4 — validator (2026-12-01)
+
+**Done**
+- `core/validator.py`: the 6 investigation checks of SPEC §10 (structure + mode/inverter match the request; entities; citation dates; urgency floor; `get_incident_history` called; numbers). Weekly checks: 5 distinct sections, metric keys, no free digits, and each proposed lesson rests on ≥ 2 existing incidents whose feedback corrected the agent to the same actual cause. Plus `render()` / `substitute()` (metric values into text) and the retry message.
+- Numbers rule (SPEC §15 open item 3, decided): allowed are `{metric_key}` (must exist), identifiers, model names, dates of cited records, and values that appear **verbatim in a cited manual section** (e.g. "50°C" only when A-THERMAL is evidence).
+- The retry flow is wired into the investigator, and the live runs exercised it (rejection → `--resume` → accepted). A second failure → status `unverified` (label for the UI in stage 5).
+- Tests: `tests/test_validator.py` (12, all four SPEC §14 criteria + citations, manual literals, required tool, substitution, weekly lessons) and `tests/test_runner.py` (6: the isolation check against the **real** before/after `init` events saved in `tests/fixtures/`, JSON extraction, env cleaning, Hebrew summaries). **38 tests total, all passing.**
+
+## Where we stopped (איפה עצרנו) — 2026-12-01, end of day
+
+**Done:** stages 0–4. Stage 3 and stage 4 done criteria met (live investigator runs on scenarios 1 and 3 return validated JSON, steps printed; validator tests pass).
+
+**Left:** stage 5 (UI — the developer wants to be present), stage 6 (weekly metrics + weekly agent + `get_weekly_metrics` + charts + HTML download), stage 7 (polish, README, rehearsal).
+
+**Decisions waiting for the developer**
+1. **`--json-schema` + `StructuredOutput`:** allow this one built-in output-only tool as an exception in the isolation check (gain: schema-guaranteed output, no JSON extraction), or keep the strict check with JSON-block extraction (works today; the validator catches malformed JSON anyway)? Recommendation: keep strict. It works, and "only our tools" stays an absolute rule that's easy to explain.
+2. **Sign-in expiry:** the CLI warns that the subscription sign-in ends between 4.12 and 7.12. The interview is on 3.12, so this is fine, but don't log out before then.
+
+**First step tomorrow:** decide item 1, then start stage 5 together: the demo tab with the 3 scenarios (pipeline `step()` drives tiles / alerts / watchlist; `investigate()` with `on_step` drives the live `st.status`), plus the architecture tab. Note for stage 5: in scenario 3, show INV-07 against the model median with a shaded area so the 7.5% dip is obvious (SPEC §12).
