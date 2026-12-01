@@ -269,5 +269,23 @@ def get_lessons(query: str | None = None, model: str | None = None) -> dict:
     return {"count": len(out), "lessons": out}
 
 
+@server.tool(annotations=READ_ONLY)
+def get_weekly_metrics(week_start: str = config.WEEKLY_WEEK_START) -> dict:
+    """All metrics the code computed for the weekly report (production vs plan and its breakdown,
+    faults, cleaning economics, degradation by model, system reliability), plus supporting tables:
+    this week's incidents, recurring faults, validator rejections, and lesson candidates.
+    Refer to any number only by its key, as {key}.
+
+    Args:
+        week_start: 'YYYY-MM-DD' (Sunday the week starts)
+    """
+    from core import weekly_metrics
+    report_date = (pd.Timestamp(week_start) + pd.Timedelta(days=7)).strftime("%Y-%m-%d")
+    if report_date > TODAY:
+        return {"error": f"The week starting {week_start} is not over yet (today is {TODAY})."}
+    with _db() as conn:
+        return weekly_metrics.compute(conn, week_start, report_date)
+
+
 if __name__ == "__main__":
     server.run("stdio")

@@ -107,14 +107,56 @@ What Claude Code did at each stage, where it went wrong, and how that was caught
 - The retry flow is wired into the investigator, and the live runs exercised it (rejection → `--resume` → accepted). A second failure → status `unverified` (label for the UI in stage 5).
 - Tests: `tests/test_validator.py` (12, all four SPEC §14 criteria + citations, manual literals, required tool, substitution, weekly lessons) and `tests/test_runner.py` (6: the isolation check against the **real** before/after `init` events saved in `tests/fixtures/`, JSON extraction, env cleaning, Hebrew summaries). **38 tests total, all passing.**
 
+## Stage 6 — the non-UI part (2026-12-01, evening, developer away)
+
+**Done**
+- `core/weekly_metrics.py`: 54 metrics in 5 sections + tables (week incidents, recurring faults, validator rejections, lesson candidates, end-of-month forecast rows). Method:
+  - **Gap from plan** month-to-date = curtailment (site model during orders) + faults (peer loss while deviating) + soiling (PR below its post-cleaning level, beyond the 1% the plan assumes) + weather (the rest).
+  - **Soiling rate** = slope of the "clean" site PR (faults and curtailment added back) since the last cleaning. It drives the break-even and the end-of-month forecasts.
+  - **Degradation** = slope of the B/A PR ratio. Soiling and weather hit both models equally, so they cancel out.
+- Story check (`tests/test_weekly_metrics.py`, 6 tests): gap **2.4%**, **70%** not ours (curtailment 1.1, weather 0.5, faults 0.4, soiling 0.4); soiling loss 18.5k ₪, crosses 35k in **10 days** (21.7), no rain forecast; end of month 1.9% without cleaning vs 0.8% with; model B ~2.5%/yr vs 0.5% spec, 4.4% below A; INV-07 has 2 cooling incidents 35 days apart; lesson candidate = INC-0030 + INC-0041 (sensor); 2 validator rejections; agent accuracy 60%.
+- `get_weekly_metrics` MCP tool (computes on read, read-only connection). `agents/weekly.py` + `prompts/weekly.md`: same guard rails as the investigator (validator + one retry + substitution).
+- **Live weekly run: validated on the 1st attempt, 41 s, 13 tool calls.** It took a stance ("the site performs well; most of the gap is not ours"). It noted that the cleaning benefit up to month end (29k) alone is below the cleaning cost, so the case rests on benefits after month end. It proposed L-02 from INC-0030 + INC-0041. Unprompted, it connected the forecast heat wave from 14.7 to INV-07's cooling and recommended cleaning its filters before then.
+- **Backups:** `demo_backup/{scenario_1,scenario_3,weekly}/` hold one validated live run each (result + event stream). They're committed and **sanitized** for the public repo: account rate-limit events removed, `init` trimmed to the isolation fields, home paths replaced with `~`. Replay rebuilds the Hebrew steps from the saved events.
+- `docs/sample_reports.md`: the three backup reports rendered as a project manager would read them.
+
+**Consistency check (task 2): 3 live runs × 2 scenarios**
+
+| Scenario | Run | fault_type | urgency | confidence | Validator | Attempts | Time |
+|---|---|---|---|---|---|---|---|
+| 1 | 1 | insulation | now | high | ✓ | 1 | 25 s |
+| 1 | 2 | insulation | now | high | ✓ | 1 | 23 s |
+| 1 | 3 | insulation | now | high | ✓ | 1 | 24 s |
+| 3 | 1 | cooling | next_business_day | high | ✓ | 2 | 43 s |
+| 3 | 2 | cooling | next_business_day | high | ✓ | 1 | 30 s |
+| 3 | 3 | cooling | next_business_day | high | ✓ | 1 | 30 s |
+
+The conclusions were identical in all 6 runs, so the prompt didn't need strengthening. Scenario 3 always raised urgency above the floor and always used L-01. The one retry (scenario 3, run 1) was a weather piece of evidence that cited 14.7 and also mentioned the 18.7 forecast. Small decision: weather evidence may mention any date the weather service has a record for, since weather is one continuous source.
+
+**Backup mode (task 3)**, `tests/test_backup.py` (11 tests): claude not installed, wrong path, a binary that exits with an error, **a real claude killed by a 1 s timeout**, an exception in the live path, and the weekly agent all fall back to the saved run without crashing. Each fallback is logged as `fallback_to_backup`. "Unverified" is not a fallback, and the forced backup mode never starts the live agent. To make this possible, `AgentRunner` now returns an error run instead of raising when claude can't start, and reads the timeout at call time.
+
+**Other small decisions**
+- **Repeated units:** the agent sometimes writes the unit after a key ("{days} ימים"), and the formatted value already carries it, which gave "10 ימים ימים". `substitute()` now drops the repeated unit (and a repeated "פי" before ×). Tested.
+- Count units display as integers ("4 תקלות", not "4.00").
+- README draft (English + Hebrew opening): problem, principles, architecture (mermaid), scenarios, how to run, simulation notice. Screenshots tomorrow.
+
+**Known limitation (honest, for the interview):** the "no free numbers" rule checks digits. A number written as a word ("אפס", "פעמיים") isn't caught. In practice the agent uses words only for small counts and qualitative claims. Closing that gap fully would need a Hebrew number-word list, which is out of scope.
+
+**Tests: 56, all passing.**
+
 ## Where we stopped (איפה עצרנו) — 2026-12-01, end of day
 
-**Done:** stages 0–4. Stage 3 and stage 4 done criteria met (live investigator runs on scenarios 1 and 3 return validated JSON, steps printed; validator tests pass).
+**Done:** stages 0–4, plus everything in stage 6 that has no UI: weekly metrics, weekly agent, validator checks, a live run, backups. Also the consistency check (6/6 identical), backup mode with automatic fallback, and the README draft.
 
-**Left:** stage 5 (UI — the developer wants to be present), stage 6 (weekly metrics + weekly agent + `get_weekly_metrics` + charts + HTML download), stage 7 (polish, README, rehearsal).
+**Left:**
+- **Stage 5:** UI. The developer wants to be present. Building blocks ready: `core.pipeline.step()`, `agents.backup.run_with_fallback()` + `investigate()` / `generate()` with `on_step` for the live `st.status`.
+- **Stage 6, UI part:** the 5 Plotly charts (SPEC §9.2; data in `weekly_metrics` tables + `site_daily`), the weekly tab, "approve lesson", HTML download.
+- **Stage 7:** polish, screenshots in the README, full rehearsal ×2.
 
 **Decisions waiting for the developer**
-1. **`--json-schema` + `StructuredOutput`:** allow this one built-in output-only tool as an exception in the isolation check (gain: schema-guaranteed output, no JSON extraction), or keep the strict check with JSON-block extraction (works today; the validator catches malformed JSON anyway)? Recommendation: keep strict. It works, and "only our tools" stays an absolute rule that's easy to explain.
-2. **Sign-in expiry:** the CLI warns that the subscription sign-in ends between 4.12 and 7.12. The interview is on 3.12, so this is fine, but don't log out before then.
+1. **`--json-schema` / `StructuredOutput`:** allow the one extra output-only tool in the isolation check, or keep it strict? Recommendation: keep strict (works today; the validator catches malformed JSON anyway).
+2. **Numbers written as words** (known limitation above): accept and mention it in the interview (recommended), or add a basic Hebrew number-word check?
+3. **The degradation estimate** says model B is "×5 the datasheet" (2.5%/yr). The synthetic truth is 2.0%/yr (×4); 3 months of data is a short window. Keep it as an estimate with the caveat the agent already writes, or fit on a longer window / show a range?
+4. FYI: the claude sign-in expires 4–7.12. The interview is 3.12, so don't log out before then.
 
-**First step tomorrow:** decide item 1, then start stage 5 together: the demo tab with the 3 scenarios (pipeline `step()` drives tiles / alerts / watchlist; `investigate()` with `on_step` drives the live `st.status`), plus the architecture tab. Note for stage 5: in scenario 3, show INV-07 against the model median with a shaded area so the 7.5% dip is obvious (SPEC §12).
+**First step tomorrow:** show the developer the three reports (`docs/sample_reports.md`, in readable Hebrew), settle decisions 1–3, then build stage 5 together: the demo tab (3 scenarios, tiles, day chart with INV-07 vs. model median shaded, alerts, live agent panel, report card, approve/feedback, audit panel, backup toggle) + the architecture tab.

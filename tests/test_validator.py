@@ -179,3 +179,12 @@ def test_weekly(ctx):
     free = weekly([])
     free["headline"] = "הפסדנו 12,000 ₪"
     assert not validator.validate_weekly(conn, free, metrics=metrics)[0].ok
+
+
+def test_substitution_drops_repeated_unit():
+    m = {"d": {"value": 10, "unit": "ימים"}, "p": {"value": 2.4, "unit": "%"}, "x": {"value": 5, "unit": "×"},
+         "i": {"value": 18478, "unit": "₪"}}
+    assert validator.substitute("בעוד {d} ימים", m) == "בעוד 10 ימים"
+    assert validator.substitute("פער {p}%", m) == "פער 2.4%"
+    assert validator.substitute("פי {x} מהמפרט", m) == "פי 5.0 מהמפרט"
+    assert validator.substitute("הפסד {i} ₪.", m) == "הפסד 18,478 ₪."

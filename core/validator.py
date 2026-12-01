@@ -81,8 +81,11 @@ def _record_dates(conn, source_type: str, source_id: str) -> set[str] | None:
         r = one("SELECT start_ts, end_ts FROM curtailment_orders WHERE id = ?")
         return None if r is None else {v[:10] for v in r}
     if source_type == "weather":
-        r = one("SELECT date FROM weather_daily WHERE date = ?")
-        return None if r is None else {r[0]}
+        # Weather evidence naturally spans days ("heat wave 14–17, cooler forecast from 18"): any day the
+        # weather service has a record for is a legitimate date for it.
+        if one("SELECT date FROM weather_daily WHERE date = ?") is None:
+            return None
+        return {row[0] for row in conn.execute("SELECT date FROM weather_daily")}
     if source_type in ("readings", "inverter_info"):
         inv = source_id.split()[0]
         r = conn.execute("SELECT install_date, warranty_end FROM inverters WHERE id = ?", (inv,)).fetchone()
@@ -165,8 +168,6 @@ def validate_investigation(conn, raw: dict | None, *, request: dict, metrics: di
         if dates is None:
             e_err.append(f"ישות: ראיה {i}: {ev.source_type} '{ev.source_id}' לא קיים במאגר")
             continue
-        if ev.source_type == "weather":
-            dates = {ev.source_id}
         allowed_dates |= dates
         for d in _dates_in(PLACEHOLDER.sub(" ", ev.text)):
             if not _date_ok(d, dates):
@@ -257,10 +258,34 @@ def validate_weekly(conn, raw: dict | None, *, metrics: dict) -> tuple[Validatio
 
 
 # ----------------------------------------------------------------------------- after validation
+_SUFFIX = re.compile(r"([^\d\s.,]+)$")      # unit at the end of a formatted value: 'ימים', '₪', '%', 'MWh'
+_PREFIX = re.compile(r"^([^\d\s.,]+)\s")    # unit word before the number: 'פי 5.0'
+
+
 def substitute(text: str, metrics: dict) -> str:
-    """Replace every {metric_key} with its formatted value (SPEC §10 'הצבת מספרים')."""
-    return PLACEHOLDER.sub(lambda m: metrics_mod.fmt(metrics[m.group(1)]) if m.group(1) in metrics else m.group(0),
-                           text)
+    """Replace every {metric_key} with its formatted value (SPEC §10 'הצבת מספרים').
+    The formatted value carries its unit, so a unit the agent repeated next to the key is dropped
+    ('{days_to_breakeven} ימים' → '10 ימים', not '10 ימים ימים')."""
+    out, pos = [], 0
+    for m in PLACEHOLDER.finditer(text):
+        if m.group(1) not in metrics:
+            continue
+        val = metrics_mod.fmt(metrics[m.group(1)])
+        before, end = text[pos:m.start()], m.end()
+        pre = _PREFIX.match(val)
+        if pre:
+            stripped = re.sub(r"\s*" + re.escape(pre.group(1)) + r"\s*$", "", before)
+            if stripped != before:
+                before = stripped + (" " if stripped and not stripped.endswith((" ", "(", "-")) else "")
+        suf = _SUFFIX.search(val)
+        if suf:
+            dup = re.match(r"\s*" + re.escape(suf.group(1)) + r"(?![\w%])", text[end:])
+            if dup:
+                end += dup.end()
+        out += [before, val]
+        pos = end
+    out.append(text[pos:])
+    return "".join(out)
 
 
 def render(obj, metrics: dict):

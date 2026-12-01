@@ -138,10 +138,12 @@ def summarize_result(tool: str, payload: dict) -> str | None:
 class AgentRunner:
     def __init__(self, *, label: str, db_path: Path | str, demo_now: str, audit_component: str = "investigator",
                  audit_db: Path | str | None = None, on_step: Callable[[dict], None] | None = None,
-                 timeout_s: int = config.AGENT_TIMEOUT_S, model: str = config.AGENT_MODEL):
+                 timeout_s: int | None = None, model: str | None = None):
         self.label, self.db_path, self.demo_now = label, Path(db_path), demo_now
         self.component, self.audit_db = audit_component, audit_db
-        self.on_step, self.timeout_s, self.model = on_step, timeout_s, model
+        self.on_step = on_step
+        self.timeout_s = timeout_s or config.AGENT_TIMEOUT_S   # read at call time (tests patch it)
+        self.model = model or config.AGENT_MODEL
 
     # ---------------------------------------------------------------- command
     def _mcp_config(self, run_id: str) -> Path:
@@ -175,8 +177,6 @@ class AgentRunner:
     # ---------------------------------------------------------------- run
     def run(self, prompt: str, system_prompt: str, *, resume: str | None = None,
             json_schema: dict | None = None) -> AgentRun:
-        if not config.CLAUDE_BIN:
-            raise RuntimeError("claude CLI not found (set CLAUDE_BIN)")
         config.AGENT_RUNTIME_DIR.mkdir(parents=True, exist_ok=True)
         config.RUNS_DIR.mkdir(exist_ok=True)
         stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -186,9 +186,17 @@ class AgentRunner:
         self._audit("agent_start", dict(run_id=run.run_id, resume=resume, model=self.model, demo_now=self.demo_now))
 
         t0 = time.time()
-        proc = subprocess.Popen(self._cmd(prompt, system_prompt, mcp_cfg, resume, json_schema),
-                                cwd=config.AGENT_RUNTIME_DIR, env=clean_env(), stdin=subprocess.DEVNULL,
-                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
+        try:
+            if not config.CLAUDE_BIN:
+                raise FileNotFoundError("claude CLI not found (set CLAUDE_BIN)")
+            proc = subprocess.Popen(self._cmd(prompt, system_prompt, mcp_cfg, resume, json_schema),
+                                    cwd=config.AGENT_RUNTIME_DIR, env=clean_env(), stdin=subprocess.DEVNULL,
+                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding="utf-8")
+        except OSError as e:                      # claude missing / not executable → caller falls back
+            mcp_cfg.unlink(missing_ok=True)
+            run.is_error, run.error = True, f"claude unavailable: {e}"
+            self._audit("agent_unavailable", dict(run_id=run.run_id, error=run.error))
+            return run
         timed_out = threading.Event()
 
         def _kill():
