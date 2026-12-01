@@ -57,3 +57,28 @@ What Claude Code did at each stage, where it went wrong, and how that was caught
 - **R5 (soiling) is not in the live pipeline:** all inverters get equally dirty, so the peer scanner cannot see it. It is measured site-wide in the weekly metrics (stage 6), as SPEC §7.3 already says ("goes to the weekly report").
 - **Watchlist is recomputed from a 7-day scan on every step** rather than accumulated, so it is deterministic and the demo can jump between checkpoints. A full day without the pattern ends the episode (SPEC §7.4).
 - The watchlist tags the symptom `hot_hours_drop` when the drop appears only with module temperature ≥ 55°C. Stage 3 hands that tag to the agent as a structured field.
+
+## Stage 3 — agent engine (in progress, 2026-12-01)
+
+**Flag / SDK check before any code (user rule: stop and report before working around anything)**
+- `mcp 2.3`: `from mcp.server.fastmcp import FastMCP` fails. FastMCP was renamed to `MCPServer` (`mcp.server.mcpserver`). Same decorator API. The user chose `MCPServer` over pinning `mcp<2`.
+- `claude 2.1.333`: `--append-system-prompt-file` is not in `--help` (it parses, so it's a hidden flag). The user chose the documented `--append-system-prompt <text>`; Python reads the prompt file and passes its text.
+- The CLI warned that the subscription sign-in expires between 4.12 and 7.12. The interview is on 3.12.
+
+**Minimal end-to-end run** (MCP server with one tool `get_inverter_info`, `claude -p` stream-json from the empty `agent_runtime`, flags exactly as SPEC §3): it works. The agent called the tool and returned valid JSON (wrapped in a ```json fence, so extraction must strip it). `session_id` is in the events. The project `CLAUDE.md` was not loaded; auto-memory pointed to an empty per-runtime folder.
+
+**But the `init` event showed the SPEC flags do NOT isolate the agent.** Caught only because the user asked to inspect `init`:
+
+| init field | SPEC flags (before) | + `--tools ""` `--disable-slash-commands` `--strict-mcp-config` + clean env (after) |
+|---|---|---|
+| tools | 65: Glob, Grep, NotebookEdit, Skill, Cron*, SendMessage, … + 30 Gmail tools + 7 Docs tools + ours | **1**: `mcp__solar__get_inverter_info` |
+| skills | 46: every user skill, incl. the builder skills `mcp-builder`, `developing-with-streamlit` | **0** |
+| slash_commands | 82 | **0** |
+| mcp_servers | `solar` + **claude.ai Gmail + claude.ai Claude Docs** (the developer's connectors, including `send_message`, `trash_message`) | **1**: `solar` |
+| entrypoint | `claude-vscode` (inherited ~30 `CLAUDE_*` / `VSCODE_*` env vars, including the parent session's messaging socket and token) | env stripped; no inherited session vars |
+| plugins | 5 built-in Claude Code plugins (telemetry, privacy, …) | same (built-in, not user content) |
+| run | 3 turns (needed ToolSearch to load the deferred MCP tool), ~10 s startup | 2 turns, ~6 s startup, ~1/8 of the context cost |
+
+- `--disallowedTools` is a deny-list, so it can't keep up with tools that are added later. `--tools ""` is an allow-list: no built-in tools at all, only the MCP server's. That makes "agents only have read-only tools" a structural guarantee, not a hope that `dontAsk` denies the call.
+- `--strict-mcp-config` also removes the account-level claude.ai connectors. Without it, a "read-only" demo agent could see the developer's real mailbox.
+- Interview point: the sandbox isn't the folder. It's the flags plus the environment, verified from the `init` event on every run.
