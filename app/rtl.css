@@ -1,0 +1,13 @@
+/* Right-to-left layout for the Hebrew UI. Plotly charts stay LTR inside. */
+.stApp, [data-testid="stSidebar"], .stMarkdown, .stAlert, table {
+  direction: rtl;
+  text-align: right;
+}
+.js-plotly-plot, .js-plotly-plot * {
+  direction: ltr;
+  text-align: left;
+}
+code, pre {
+  direction: ltr;
+  text-align: left;
+}

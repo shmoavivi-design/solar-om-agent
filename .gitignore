@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+data/*.db
+runs/*
+!runs/.gitkeep
+
+.streamlit/secrets.toml
+.claude/settings.local.json
