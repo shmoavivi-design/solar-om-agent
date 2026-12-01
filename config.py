@@ -79,3 +79,12 @@ DATA_END = "2026-07-20"
 WEEKLY_REPORT_DATE = "2026-07-12"   # Sunday
 WEEKLY_WEEK_START = "2026-07-05"
 RANDOM_SEED = 42
+
+# --- Stage 2: detection pipeline (assumptions) --------------------------------
+SCAN_LOOKBACK_DAYS = 7            # how far back each step re-scans (watchlist episodes, calibration)
+CALIBRATION_DAYS = 7              # per-inverter performance factor for the site-level model
+SENSOR_CLUSTER_SIZE = (3, 6)      # adjacent inverters deviating together → suspect the sensor (lesson L-02)
+URGENCY_LOSS_ILS_PER_HOUR = 300   # loss rate that raises the urgency floor
+URGENCY_SUN_HOURS_NBD = 2         # ...with at least this many sun hours left → next_business_day
+URGENCY_SUN_HOURS_NOW = 3         # ...with at least this many → now
+HOT_MODULE_TEMP_C = 55            # watchlist symptom tag 'hot_hours_drop' when the drop only shows above this

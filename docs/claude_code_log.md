@@ -35,3 +35,25 @@ What Claude Code did at each stage, where it went wrong, and how that was caught
 - Annual plan is re-baselined to each inverter's level on 1.1.2026 and assumes 1% normal soiling.
 - INV-07 has two cooling incidents before the weekly report (INC-0024 May, INC-0033 June); scenario 3 is the third.
 - Added two small things beyond the SPEC schema: `production_plan_daily` (for the cumulative chart) and `incidents.error_code` / `briefing_json`.
+
+## Between stages — recovering lost context (2026-12-01)
+
+- The previous session ran with cwd `C:\Users\shmoa`, so its memory (reply in Hebrew, stage overviews, etc.) was saved under that folder and **did not load** when the user reopened the project folder. Symptom: this session answered in English. Caught by the user, who asked to re-read the old transcript and diff it against SPEC / CLAUDE.md / log / memory.
+- Fixed: memory copied to the project's memory folder (+ two preferences that were never saved: "do operational steps yourself", "use the uploaded skills"); CLAUDE.md now says push after each stage; SPEC records the stage 0–1 decisions and closes open items 4, 5, 6, 9.
+
+## Stage 2 — scanner, filter, rules, urgency, watchlist (2026-12-01)
+
+**Done**
+- `core/scanner.py`, `filters.py`, `rules.py`, `urgency.py`, `watchlist.py`, `audit.py`, and `pipeline.py` (one demo step: scan → filter → rules → urgency → watchlist; every stage written to `audit_log`). The pipeline never runs an agent; it returns `agent_requests` for stage 3.
+- Results on the scenarios: 1 → R1, E-031 is a safety code → `now`, briefing request. 2 → R2, all tiles grey, no agent, 27.9 MWh ≈ 5,000 ₪ not produced. 3 → watchlist 233 / 391 / 539 ₪, investigation triggered only on 17.7 with floor `planned_visit`.
+- 7 new tests (20 total).
+
+**Caught / changed vs. SPEC**
+- **Peer comparison is blind to curtailment.** A 60% cap hits all 22 inverters equally, so every inverter matches its peers. Added a second reference: a site model = clear-sky irradiance × each inverter's recent performance factor (7-day median). That follows SPEC §4 ("or an irradiance model at site level").
+- **First version raised 15 false "site fault" (R4) alarms on cloudy spring days.** Caught by sweeping the pipeline hourly over 12.4–30.6 on baseline data, not by the scenario tests (which are all clear July days). Cause: a "clouds" test of measured / clear-sky irradiance < 85% missed thin clouds that still cost > 5%. Fix: if output still matches the model fed the *measured* irradiance, it is weather. After the fix the sweep had zero false alarms; only the injected historical faults and the 4 curtailment orders were detected.
+- **Data visibility:** a reading stamped `ts` is visible at `now` when `ts <= now`, so the 13:00 checkpoint already shows the curtailment that starts at 13:00.
+- **Site-wide events use the latest reading only** (no 1-hour duration). The duration rule is there to filter single-inverter noise; 80% of the site dropping together is not noise.
+- **Dead inverter without a safety code → at least `next_business_day`** (SPEC §7.5's "dead at 17:00" example). Added as an explicit floor.
+- **R5 (soiling) is not in the live pipeline:** all inverters get equally dirty, so the peer scanner cannot see it. It is measured site-wide in the weekly metrics (stage 6), as SPEC §7.3 already says ("goes to the weekly report").
+- **Watchlist is recomputed from a 7-day scan on every step** rather than accumulated, so it is deterministic and the demo can jump between checkpoints. A full day without the pattern ends the episode (SPEC §7.4).
+- The watchlist tags the symptom `hot_hours_drop` when the drop appears only with module temperature ≥ 55°C. Stage 3 hands that tag to the agent as a structured field.

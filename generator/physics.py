@@ -43,7 +43,7 @@ def timestamps(start: str = config.DATA_START, end: str = config.DATA_END) -> pd
 def clear_sky_ghi(ts: pd.DatetimeIndex) -> np.ndarray:
     """Clear-sky global horizontal irradiance (W/m²) at mid-interval."""
     mid = ts + pd.Timedelta(minutes=7.5)
-    n = mid.dayofyear.to_numpy()
+    n = mid.day_of_year.to_numpy()
     lat = np.radians(config.SITE_LAT)
     decl = np.radians(23.45 * np.sin(np.radians(360 / 365 * (284 + n))))
     b = np.radians(360 * (n - 81) / 365)
@@ -60,7 +60,7 @@ def clear_sky_ghi(ts: pd.DatetimeIndex) -> np.ndarray:
 
 def typical_max_temp(dates: pd.DatetimeIndex) -> np.ndarray:
     """Typical daily max temperature for the Negev: ~27°C mid-April rising to ~36°C in July."""
-    doy = dates.dayofyear.to_numpy()
+    doy = dates.day_of_year.to_numpy()
     frac = np.clip((doy - 102) / (190 - 102), 0, 1)
     return 27 + 9 * (0.5 - 0.5 * np.cos(np.pi * frac))
 
