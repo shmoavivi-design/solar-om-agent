@@ -1,7 +1,7 @@
 # CLAUDE.md — instructions for the builder
 
 - Full spec: `SPEC.md` (Hebrew). Read it before any work.
-- Build stage by stage (SPEC §14). Stop at the end of each stage for review; update `docs/claude_code_log.md`; commit `stage N: ...`.
+- Build stage by stage (SPEC §14). Stop at the end of each stage for review; update `docs/claude_code_log.md`; commit `stage N: ...` and push to GitHub (`origin`) right after the commit.
 - Do not add features that are not in the SPEC without asking.
 - Code, identifiers, comments: English. UI text and reports: Hebrew (RTL).
 - Python venv: `.venv/Scripts/python.exe`. Run app: `.venv/Scripts/streamlit run app/main.py`. Tests: `.venv/Scripts/python -m pytest`.
