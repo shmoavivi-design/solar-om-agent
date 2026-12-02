@@ -165,3 +165,18 @@ The conclusions were identical in all 6 runs, so the prompt didn't need strength
 1. `--json-schema` / `StructuredOutput`: **not used**. Isolation stays strict (only `mcp__solar__*`).
 2. Numbers written as words: **accepted as a known limitation**, documented in SPEC §10.
 3. Model-B degradation: **kept as an estimate** with the agent's caveat (SPEC §9.2).
+
+## Stage 5 — UI, part 1: demo tab with scenario 1 (2026-12-02)
+
+**Done**
+- `app/main.py` (`st.navigation`, top position), `app/app_pages/demo.py`, `app/demo_state.py` (scenario → checkpoints → `pipeline.step()` / agent run / human approval, all in `st.session_state`), components: `tiles` (22-tile grid, HTML because Streamlit has no native status grid; each tile carries a text label, not just colour), `charts` (Plotly; dataviz palette: focus inverter blue, same-model median dashed grey, other inverters light grey, optional shaded loss area + curtailment cap line for scenarios 2–3), `agent_panel` (live `st.status` filled from `on_step`), `report_card` ("פרשנות AI" badge, verified/unverified/saved-run badges, urgency with "raised from the code's floor"), `audit_panel` (this scenario's rows; select a row → full JSON). `core/incidents.py`: approve → incident with the briefing attached (`human` audit row); feedback → `feedback` table.
+- Checked through Streamlit's agent API, in the real running app:
+  - 10:00 all green.
+  - 12:00: red INV-14 tile, red alert, R1 floor "now" with the code's three reasons.
+  - "Run agent": a **live** run inside the app (~30 s), with the steps streaming into the status box, then "validator ✓", then the card.
+  - Approve → INC-0042.
+  - Backup-mode toggle → the saved run replays, labelled as such.
+  - No exceptions.
+- Only scenario 1 is enabled (`ENABLED_SCENARIOS`). Scenarios 2–3 come after the developer approves the general look.
+
+**Caught:** Streamlit didn't reload an edited helper module (`app/demo_state.py`) on a running server, which caused an `AttributeError` on new session state. Restarting fixed it. Remember this during the live demo rehearsal: restart after code changes.
