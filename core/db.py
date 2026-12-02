@@ -43,7 +43,8 @@ CREATE TABLE IF NOT EXISTS incidents (
   id TEXT PRIMARY KEY, inverter_id TEXT, detected_at TEXT, detected_by TEXT,
   symptom TEXT, fault_type TEXT, urgency TEXT, status TEXT,
   dispatched_at TEXT, closed_at TEXT, technician_notes TEXT, root_cause_actual TEXT,
-  loss_ils REAL, error_code TEXT, briefing_json TEXT
+  loss_ils REAL, error_code TEXT, briefing_json TEXT,
+  manager_notes TEXT            -- the project manager's note on the event (e.g. why it is delayed)
 );
 
 CREATE TABLE IF NOT EXISTS cleaning_events (

@@ -181,7 +181,7 @@ def build(path=config.BASELINE_DB) -> None:
 
         cols = ["id", "inverter_id", "detected_at", "detected_by", "symptom", "fault_type", "urgency", "status",
                 "dispatched_at", "closed_at", "technician_notes", "root_cause_actual", "loss_ils",
-                "error_code", "briefing_json"]
+                "error_code", "briefing_json", "manager_notes"]
         conn.executemany(
             f"INSERT INTO incidents ({','.join(cols)}) VALUES ({','.join('?' * len(cols))})",
             [tuple(i.get(c) for c in cols) for i in history.INCIDENTS])

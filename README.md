@@ -4,7 +4,18 @@
 
 An AI-agent layer that sits **on top of** an existing solar monitoring platform and handles what happens *after* an anomaly is detected: filtering false alarms, applying known rules, investigating the cases no rule explains, briefing the technician, and writing the weekly O&M report.
 
-> **Status:** core logic, tool server, agents, validator and backup mode are built and tested. The Streamlit UI is in progress. Screenshots: _coming soon_.
+> **Status:** complete demo: four scenarios end to end, architecture tab, data-sources tab, backup mode, 91 tests.
+
+## Screenshots
+
+| | |
+|---|---|
+| **Architecture:** the flow, coloured by who acts (data, code, AI, human), and the four principles | ![Architecture](docs/screenshots/0_architecture.png) |
+| **Scenario 1, inverter trip:** rule R1, urgency floor "now", the agent's technician briefing, the project manager's alert and the dispatch approval | ![Scenario 1](docs/screenshots/1_scenario1_trip.png) |
+| **Scenario 2, grid curtailment:** all 22 inverters capped, the grid order matched by code, no agent | ![Scenario 2](docs/screenshots/2_scenario2_curtailment.png) |
+| **Scenario 3, hot-hours drop:** INV-07 vs. its model median, loss shaded; watchlist ₪ counter crosses 500 ₪, the agent investigates and raises the urgency | ![Scenario 3](docs/screenshots/3_scenario3_cooling.png) |
+| **Scenario 4, weekly report:** alert to the department head about an incident past its handling time (with the project manager's note), cumulative production vs plan with and without cleaning, lesson to approve | ![Weekly report](docs/screenshots/4_weekly_report.png) |
+| **Data sources:** every store the agents read, the real system it stands for, and the tool that reads it | ![Data sources](docs/screenshots/5_data_sources.png) |
 
 ---
 
@@ -57,7 +68,7 @@ flowchart LR
 | Agents | Investigation agent (two modes: *briefing* when a rule already knows the fault, *investigation* when none does) and the weekly report agent | `agents/` |
 | Validator | Structure, entities exist, citation dates match, urgency ≥ floor, required tool used, **no free numbers** | `core/validator.py` |
 | Backup mode | A saved, validated run per scenario replays automatically if the live agent can't run | `agents/backup.py`, `demo_backup/` |
-| UI | Streamlit, Hebrew RTL, Plotly charts | `app/` (in progress) |
+| UI | Streamlit, Hebrew RTL, Plotly charts: architecture, live demo, data sources | `app/` |
 
 ### The agent engine
 
@@ -72,7 +83,7 @@ The agents run on **Claude Code in headless mode** (`claude -p --output-format s
 | 1 | **Inverter trip, insulation fault** (INV-14, E-031) | Rule R1. E-031 is tagged *safety* in the manual → urgency **now**. The agent prepares the technician briefing: don't reset or reconnect, megger string by string, open a warranty claim in parallel |
 | 2 | **Grid curtailment, not a fault** | All 22 inverters capped at 60%. The filter finds the active grid order → rule R2, **no agent**. Energy not produced is logged for the weekly report |
 | 3 | **Drop only in the hot hours, cooling** (INV-07) | No rule matches → watchlist: 233 → 391 → 539 ₪. At 500 ₪ the agent runs. It finds two earlier cooling repairs, lesson L-01 ("we thought soiling, it was cooling") and the manual's derating section, and **raises** urgency above the code's floor because the problem is recurring and there's a heat wave |
-| 4 | **Weekly report** | Code computes every metric: gap from plan (2.4%, ~70% not ours), cleaning break-even in ~10 days, model B degrading ~5× its datasheet, INV-07 recurring. The agent interprets them and proposes lesson L-02 from two corrected diagnoses |
+| 4 | **Weekly report** | Code computes every metric: gap from plan (2.7%, ~62% of it not ours), cleaning break-even in ~10 days, model B degrading ~3× its datasheet, INV-07 recurring. Code also flags INC-0037 (INV-16): open 7 days, past the handling time of its urgency level, an alert to the department head. The incident stays *open*. The agent reads the project manager's note (no technician available at the contractor) and recommends an alternative contractor instead of "send a technician now". It proposes lesson L-02 from two corrected diagnoses; a person approves or rejects it |
 
 ## Running it
 
@@ -83,14 +94,14 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt     # Windows (use .venv/bin/ on macOS/Linux)
 
 .venv/Scripts/python -m generator.build                       # build data/baseline.db (~7 s, deterministic)
-.venv/Scripts/python -m pytest                                # 56 tests
+.venv/Scripts/python -m pytest                                # 91 tests
 
 # live agent runs from the command line
 .venv/Scripts/python -m agents.investigator scenario_3        # replays the scenario, then runs the agent
 .venv/Scripts/python -m agents.investigator scenario_1
 .venv/Scripts/python -m agents.weekly
 
-.venv/Scripts/streamlit run app/main.py                       # UI (in progress)
+.venv/Scripts/streamlit run app/main.py                       # UI
 ```
 
 The `claude` binary is found automatically (env `CLAUDE_BIN` → `PATH` → VS Code extension bundle). Each run is saved to `runs/` (event stream + validated result).
@@ -101,7 +112,7 @@ The sidebar, the scenario picker, and **"next / previous step"** stand in for th
 
 The **"run the investigation agent"** button exists only to make the moment visible in a demo. In a real deployment the agent runs automatically as soon as the code decides an investigation or briefing is needed (`agent_requests` from `core/pipeline.py`). The backup-mode toggle is also a presentation aid.
 
-The genuine human actions are **approving a technician dispatch** and **giving feedback**.
+The genuine human actions are **approving a technician dispatch**, **giving feedback**, **writing a note on an event** (e.g. why it is delayed; the weekly agent reads it) and **approving or rejecting a proposed lesson**.
 
 ## Simulation notice
 
@@ -121,8 +132,8 @@ core/                scanner, filters, rules, urgency, watchlist, pipeline, metr
 mcp_server/          read-only MCP tools
 agents/              runner (claude -p), investigator, weekly, backup, prompts/, schemas
 demo_backup/         saved validated runs for backup mode
-app/                 Streamlit UI (in progress)
-tests/               56 tests
+app/                 Streamlit UI
+tests/               91 tests
 docs/claude_code_log.md   how this was built with Claude Code: what went wrong and how it was caught
 SPEC.md              full specification (Hebrew)
 ```

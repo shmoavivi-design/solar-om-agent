@@ -137,7 +137,8 @@ def get_readings(inverter_id: str, start: str, end: str, resolution: str = "hour
 @server.tool(annotations=READ_ONLY)
 def get_incident_history(inverter_id: str | None = None, model: str | None = None, symptom: str | None = None,
                          since: str | None = None, limit: int = 20) -> dict:
-    """Past incidents with the technicians' free-text notes, what the cause actually was, and feedback on
+    """Past incidents with the technicians' free-text notes, the project manager's note (manager_notes, e.g. why
+    a technician was not sent yet), what the cause actually was, and feedback on
     earlier agent diagnoses (was the agent right?). Newest first.
 
     Args:
@@ -148,7 +149,7 @@ def get_incident_history(inverter_id: str | None = None, model: str | None = Non
         limit: max incidents (default 20)
     """
     sql = ("SELECT inc.id, inc.inverter_id, i.model, inc.detected_at, inc.detected_by, inc.symptom, inc.fault_type, "
-           "inc.error_code, inc.urgency, inc.status, inc.dispatched_at, inc.closed_at, inc.technician_notes, "
+           "inc.error_code, inc.urgency, inc.status, inc.dispatched_at, inc.closed_at, inc.technician_notes, inc.manager_notes, "
            "inc.root_cause_actual, f.agent_diagnosis AS feedback_agent_diagnosis, "
            "f.was_correct AS feedback_agent_was_correct, f.actual_cause AS feedback_actual_cause, "
            "f.comment AS feedback_comment "

@@ -171,7 +171,8 @@ def compute(conn, week_start: str = config.WEEKLY_WEEK_START, report_date: str =
     # ---------------------------------------------------------------- faults (this week)
     Fs = "faults"
     inc = [dict(r) for r in conn.execute(
-        "SELECT id, inverter_id, detected_at, detected_by, symptom, fault_type, urgency, status, closed_at, loss_ils "
+        "SELECT id, inverter_id, detected_at, detected_by, symptom, fault_type, urgency, status, closed_at, loss_ils, "
+        "manager_notes "
         "FROM incidents WHERE (detected_at BETWEEN ? AND ?) OR (closed_at BETWEEN ? AND ?) OR status != 'closed' "
         "ORDER BY detected_at", (week_start, f"{week_end} 23:59", week_start, f"{week_end} 23:59"))]
     for r in inc:
@@ -190,15 +191,17 @@ def compute(conn, week_start: str = config.WEEKLY_WEEK_START, report_date: str =
                               "ממירים במעקב כרגע", Fs)
     esc = escalation.find(conn, f"{report_date} 08:00")
     tables["escalations"] = esc
-    m["escalations_count"] = _m(len(esc), "תקלות", "תקלות שלא טופלו בזמן לפי רמת הדחיפות — הוסלמו לראש המחלקה", Fs)
+    m["escalations_count"] = _m(len(esc), "תקלות", "תקלות פתוחות שחורגות מזמן הטיפול של רמת הדחיפות (התראה לראש המחלקה)", Fs)
     if esc:
         e = esc[0]
-        m["escalated_incident_id"] = _m(e["id"], "מזהה", f"התקלה שהוסלמה ({e['inverter_id']})", Fs)
+        m["escalated_incident_id"] = _m(e["id"], "מזהה", f"התקלה שחורגת מזמן הטיפול ({e['inverter_id']})", Fs)
         m["escalated_incident_days_open"] = _m(e["days_open"], "ימים", f"{e['id']}: ימים מאז הפתיחה, בלי טכנאי", Fs)
         m["escalated_incident_business_days"] = _m(e["business_days_open"], "ימי עבודה",
                                                    f"{e['id']}: ימי עבודה מאז הפתיחה (הסף: "
                                                    f"{config.ESCALATION_NBD_BUSINESS_DAYS})", Fs)
         m["escalated_incident_loss_ils"] = _m(e["loss_ils"], "₪", f"{e['id']}: הפסד מצטבר מאז הפתיחה", Fs)
+        m["escalated_incident_loss_per_day_ils"] = _m(e["loss_ils"] / max(1, e["days_open"]), "₪",
+                                                      f"{e['id']}: כמה עולה כל יום נוסף בלי תיקון (ממוצע)", Fs)
     rec = conn.execute(
         "SELECT inverter_id, fault_type, COUNT(*) n, MIN(detected_at) first, MAX(detected_at) last, "
         "GROUP_CONCAT(id) ids FROM incidents WHERE inverter_id IS NOT NULL AND detected_at >= ? AND detected_at < ? "

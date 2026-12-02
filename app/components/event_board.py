@@ -70,10 +70,21 @@ def code_decision(case: dict | None, request: dict | None, watch: dict | None) -
         st.markdown("  \n".join(lines))
 
 
-def event_header(title: str, state: str, when: pd.Timestamp) -> None:
+def _toggle_event() -> None:
+    st.session_state.event_open = not st.session_state.get("event_open", True)
+
+
+def event_header(title: str, state: str, when: pd.Timestamp, force_open: bool = False) -> bool:
+    """The event's title line (inverter · what happened · status · date) with a collapse button.
+    Open when the presenter arrives at it (demo_state sets event_open on every step). Returns: is it open."""
+    is_open = force_open or st.session_state.get("event_open", True)
     head = st.container(horizontal=True, vertical_alignment="center")
     head.markdown(f"#### {title}")
     head.markdown(f"{DOT[state]} · {when:%d.%m.%Y}")
+    head.button("", key="btn_event_toggle", on_click=_toggle_event, type="tertiary",
+                icon=":material/expand_less:" if is_open else ":material/expand_more:",
+                help="סגור את האירוע" if is_open else "פתח את האירוע")
+    return is_open
 
 
 def history_rows(now: str, exclude: set[str]) -> None:

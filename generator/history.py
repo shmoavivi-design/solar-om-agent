@@ -68,7 +68,8 @@ INCIDENTS = [
     # 12.7 while INV-16 keeps losing → the weekly report escalates it (SPEC §7.5א, scenario 4).
     dict(id="INC-0037", inverter_id="INV-16", detected_at="2026-07-05 12:00", detected_by="agent",
          symptom="gradual_drop", fault_type="hardware", urgency="next_business_day", status="open",
-         technician_notes=None, root_cause_actual=None, loss_ils=None),
+         technician_notes=None, root_cause_actual=None, loss_ils=None,
+         manager_notes="אין טכנאי פנוי עד 14.7, הקבלן בעומס."),
     dict(id="INC-0038", inverter_id="INV-21", detected_at="2026-07-05 11:00", detected_by="agent",
          symptom="gradual_drop", fault_type="hardware", urgency="planned_visit", status="closed",
          dispatched_at="2026-07-09 08:00", closed_at="2026-07-09 10:00",

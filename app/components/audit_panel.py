@@ -21,6 +21,7 @@ ACTION_HE = {
     "agent_finished": "הסוכן סיים", "agent_error": "שגיאת סוכן", "accepted": "התשובה אומתה", "rejected": "התשובה נדחתה",
     "investigation_validated": "הדוח אומת", "investigation_unverified": "הדוח לא אומת",
     "investigation_failed": "החקירה נכשלה", "approve_dispatch": "אישור שליחת טכנאי", "feedback": "משוב",
+    "note": "הערת פרויקטור", "approve_lesson": "לקח אושר", "reject_lesson": "לקח נדחה",
     "metrics_computed": "חישוב מדדים", "report_validated": "הדוח אומת", "report_unverified": "הדוח לא אומת",
     "get_inverter_info": "פרטי ממיר", "get_readings": "נתוני ייצור", "get_incident_history": "היסטוריית תקלות",
     "search_manual": "חיפוש במדריך", "get_cleaning_history": "היסטוריית ניקויים", "get_weather": "מזג אוויר",

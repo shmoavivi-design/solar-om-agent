@@ -38,10 +38,10 @@ with tabs[0]:
 
 with tabs[1]:
     source("מערכת התחזוקה (CMMS)", "get_incident_history")
-    df = q("SELECT id, detected_at, inverter_id, symptom, fault_type, status, technician_notes, root_cause_actual "
+    df = q("SELECT id, detected_at, inverter_id, symptom, fault_type, status, technician_notes, manager_notes, root_cause_actual "
            "FROM incidents ORDER BY detected_at DESC")
     st.table(df.rename(columns={"id": "מזהה", "detected_at": "זוהה", "inverter_id": "ממיר", "symptom": "תסמין",
-                                "fault_type": "סוג", "status": "סטטוס", "technician_notes": "הערת טכנאי",
+                                "fault_type": "סוג", "status": "סטטוס", "technician_notes": "הערת טכנאי", "manager_notes": "הערת פרויקטור",
                                 "root_cause_actual": "הסיבה בפועל"}).fillna("—").set_index("מזהה"))
 
 with tabs[2]:

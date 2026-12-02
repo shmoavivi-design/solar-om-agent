@@ -9,6 +9,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+import config
 from app.components import charts
 from core.urgency import LABELS_HE, rank
 
@@ -35,18 +36,19 @@ def notification(view: dict, now: str) -> None:
     """1. The alert the project manager would get on the phone / by email (simulated)."""
     r = view["rendered"]
     t = pd.Timestamp(now)
-    sent_card("notif_card", "התראה לפרויקטור", t,
-              f"{URG_ICON[r['recommended_urgency']]} **{r['inverter_id']} · {FAULT_HE[r['fault_type']]} · "
-              f"דחיפות: {LABELS_HE[r['recommended_urgency']]}**  \n{r['alert_headline']}")
+    sent_card("notif_card", "התראה לפרויקטור", t, f"{r['inverter_id']} · {FAULT_HE[r['fault_type']]}",
+              f"{URG_ICON[r['recommended_urgency']]} **דחיפות: {LABELS_HE[r['recommended_urgency']]}**  \n"
+              f"{r['alert_headline']}", channel="נשלח במייל ובהודעה לנייד")
 
 
-def sent_card(key: str, title: str, t: pd.Timestamp, body: str) -> None:
-    """A message 'sent' to a person (phone / email): the manager alert, the escalation to the department
-    head, the weekly-report notice. Same look for all three."""
+def sent_card(key: str, title: str, t: pd.Timestamp, sub: str, body: str, channel: str) -> None:
+    """A message 'sent' to a person: the manager alert, the alert to the department head, the weekly-report
+    notice. Same look for all three, like a real notification: the site name first and bold, the inverter /
+    incident after it in small type, then the message, and a small grey line with who got it and how."""
     with st.container(border=True, key=key):
-        st.markdown(f"**:material/smartphone: {title}** · {t:%H:%M}")
-        st.caption("בהדגמה ההודעה לא נשלחת בפועל")
+        st.markdown(f"**{config.SITE_NAME}** &nbsp; :small[:gray[{sub}]]")
         st.markdown(body)
+        st.caption(f":material/send: {title} · {channel} · {t:%H:%M}")
 
 
 def manager_report(view: dict, now: str) -> None:

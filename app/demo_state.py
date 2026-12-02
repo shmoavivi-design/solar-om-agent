@@ -40,7 +40,8 @@ def reset(key: str) -> None:
         audit_since = conn.execute("SELECT COALESCE(MAX(id), 0) FROM audit_log").fetchone()[0]
     st.session_state.update(scenario=key, cp=0, now=None, prev_now=None, step=None, request=None, agent=None,
                             agent_cache=None, run_agent=False, incident_id=None, feedback_id=None,
-                            audit_since=audit_since, history=[], step_cache={}, feedback_dialog=False)
+                            audit_since=audit_since, history=[], step_cache={}, feedback_dialog=False,
+                            event_open=True, event_note=None, note_input="")
     advance(record=False)
 
 
@@ -85,6 +86,7 @@ def advance(record: bool = True) -> None:
         return
     if record:
         ss.history.append(_snapshot())
+    ss.event_open = True                         # arriving at a step: the current event is open
     if item == "agent":
         if ss.agent_cache is not None:
             ss.agent = ss.agent_cache            # already ran once in this scenario: don't run it again

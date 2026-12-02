@@ -1,7 +1,8 @@
 """Escalation of slow handling (SPEC §7.5א) — code, not the agent.
 
 An incident that is still not handled (no technician dispatched, not closed) past the time its urgency
-level allows is escalated to the department head:
+level allows raises an alert to the department head. Escalation is an alert, not a status: the incident
+stays 'open'. The project manager's note (manager_notes, e.g. why no technician was sent) travels with it.
   now                — not handled by the end of the day it was detected
   next_business_day  — open more than ESCALATION_NBD_BUSINESS_DAYS business days (Israel: Sun–Thu)
   planned_visit      — not escalated
@@ -41,7 +42,7 @@ def loss_since(conn, inverter_id: str, since: str, now: str) -> float:
 
 def find(conn, now: str) -> list[dict]:
     """Open, never-dispatched incidents that are overdue for their urgency level, at simulated time `now`."""
-    rows = conn.execute("SELECT id, inverter_id, detected_at, urgency, fault_type, symptom FROM incidents "
+    rows = conn.execute("SELECT id, inverter_id, detected_at, urgency, fault_type, symptom, manager_notes FROM incidents "
                         "WHERE status != 'closed' AND dispatched_at IS NULL AND detected_at <= ? "
                         "AND inverter_id IS NOT NULL ORDER BY detected_at", (now,)).fetchall()
     out = []
@@ -49,7 +50,7 @@ def find(conn, now: str) -> list[dict]:
         if not overdue(r["urgency"], r["detected_at"], now):
             continue
         out.append(dict(id=r["id"], inverter_id=r["inverter_id"], urgency=r["urgency"], detected_at=r["detected_at"],
-                        fault_type=r["fault_type"], symptom=r["symptom"],
+                        fault_type=r["fault_type"], symptom=r["symptom"], manager_notes=r["manager_notes"],
                         days_open=(pd.Timestamp(now).normalize() - pd.Timestamp(r["detected_at"]).normalize()).days,
                         business_days_open=business_days_after(r["detected_at"], now),
                         loss_ils=round(loss_since(conn, r["inverter_id"], r["detected_at"], now))))

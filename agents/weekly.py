@@ -41,12 +41,15 @@ def build_prompt(data: dict) -> str:
     for k, v in data["metrics"].items():
         by_section.setdefault(v["section"], []).append(f"- `{k}` = {metrics_mod.fmt(v)} — {v['description']}")
     blocks = "\n\n".join(f"### {SECTION_TITLES[s]} (`{s}`)\n" + "\n".join(lines) for s, lines in by_section.items())
+    notes = "".join(f"\n- {e['id']} ({e['inverter_id']}) — הערת הפרויקטור: \"{e.get('manager_notes') or 'אין הערה'}\""
+                    for e in data["tables"].get("escalations") or [])
+    esc = f"\n\n## תקלות שחורגות מזמן הטיפול{notes}" if notes else ""
     return f"""דוח שבועי לשבוע {data['week_start']} עד {data['week_end']}. היום {data['report_date']} (יום ראשון).
 
 ## המדדים שהקוד חישב (אפשר להפנות רק בצורה {{key}})
-{blocks}
+{blocks}{esc}
 
-הטבלאות המלאות (תקלות השבוע, תקלות חוזרות, דחיות הבודק, מועמדים ללקח) — בכלי `get_weekly_metrics`.
+הטבלאות המלאות (תקלות השבוע, תקלות חוזרות, הסלמות, דחיות הבודק, מועמדים ללקח) — בכלי `get_weekly_metrics`.
 התחל לעבוד עם הכלים, ובסוף החזר את בלוק ה-JSON.
 """
 
