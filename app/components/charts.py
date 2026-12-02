@@ -12,8 +12,8 @@ from core.db import connect
 
 FOCUS = "#338ced"
 MEDIAN = "#b5b5c0"
-CONTEXT = "#3d3d48"
-LOSS_FILL = "rgba(231,102,36,0.35)"
+CONTEXT = "rgba(142,160,189,0.16)"     # faint, behind everything
+LOSS_FILL = "rgba(231,102,36,0.62)"
 CAP = "#9ca3af"
 
 
@@ -42,7 +42,7 @@ def production_chart(now: str, focus: str | None, days: int = 1, shade_loss: boo
     if context:
         others = [c for c in wide.columns if c != focus]
         for i, inv in enumerate(others):
-            fig.add_trace(go.Scatter(x=wide.index, y=wide[inv], mode="lines", line=dict(color=CONTEXT, width=1),
+            fig.add_trace(go.Scatter(x=wide.index, y=wide[inv], mode="lines", line=dict(color=CONTEXT, width=0.8),
                                      name="שאר הממירים", legendgroup="others", showlegend=i == 0, hoverinfo="skip"))
     if focus:
         model = r[r.inverter_id == focus].model.iloc[0]

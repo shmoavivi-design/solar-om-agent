@@ -40,7 +40,7 @@ def reset(key: str) -> None:
         audit_since = conn.execute("SELECT COALESCE(MAX(id), 0) FROM audit_log").fetchone()[0]
     st.session_state.update(scenario=key, cp=0, now=None, prev_now=None, step=None, request=None, agent=None,
                             agent_cache=None, run_agent=False, incident_id=None, feedback_id=None,
-                            audit_since=audit_since, history=[])
+                            audit_since=audit_since, history=[], step_cache={}, feedback_dialog=False)
     advance(record=False)
 
 
@@ -77,7 +77,11 @@ def advance(record: bool = True) -> None:
     """'Next step': a time checkpoint runs the pipeline; 'agent' runs the agent (or shows its cached result)."""
     ss = st.session_state
     item = next_item()
-    if item is None or item == "approve":
+    if item is None:
+        return
+    if item == "approve":                        # only reachable after approval: "the technician is done"
+        if ss.incident_id and not ss.feedback_id:
+            ss.feedback_dialog = True
         return
     if record:
         ss.history.append(_snapshot())
@@ -91,11 +95,15 @@ def advance(record: bool = True) -> None:
     if is_weekly():
         ss.update(prev_now=ss.now, now=item, step=None, request={"mode": "weekly"})
     else:
-        with connect(config.WORKING_DB) as conn:
-            res = step(conn, item, ss.now)
-        ss.update(prev_now=ss.now, now=item, step=asdict(res))
-        if res.agent_requests and ss.request is None:
-            ss.request = res.agent_requests[0]
+        # Each checkpoint runs the pipeline once per scenario: stepping back and forward reuses the result,
+        # so the audit log records every step exactly once.
+        if item not in ss.step_cache:
+            with connect(config.WORKING_DB) as conn:
+                ss.step_cache[item] = asdict(step(conn, item, ss.now))
+        res = ss.step_cache[item]
+        ss.update(prev_now=ss.now, now=item, step=res)
+        if res["agent_requests"] and ss.request is None:
+            ss.request = res["agent_requests"][0]
     ss.cp += 1
 
 
@@ -123,5 +131,9 @@ def next_label() -> tuple[str, bool]:
             return "הפק דוח שבועי", True
         return ("הצג את תוצאת הסוכן" if ss.agent_cache else "הפעל את סוכן החקירה"), bool(ss.request)
     if item == "approve":
-        return "ממתין לאישור הפרויקטור", False
+        if ss.feedback_id:
+            return "התרחיש הסתיים", False
+        if ss.incident_id:
+            return "הטכנאי סיים", True                # opens the feedback dialog
+        return "שליחת טכנאי", False                   # approval happens only on the event board
     return f"הצעד הבא: {int(item[8:10])}.{int(item[5:7])} {item[11:]}", True

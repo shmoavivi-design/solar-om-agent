@@ -228,3 +228,10 @@ The conclusions were identical in all 6 runs, so the prompt didn't need strength
 - Documented in SPEC + README: sidebar / next-previous / scenario picker stand in for the clock; "run agent" is only for the demo (real system: automatic); backup toggle is a presentation aid; the real human actions are approval and feedback.
 - **Part D:** scenarios 2 and 3 verified against SPEC §13 on screenshots: scenario 2 — all tiles grey, cap line, blue alert, grey info event "נרשם, לא תקלה", 14:30 summary 27.9 MWh ≈ 5,014 ₪; healthy-inverters KPI counts curtailed inverters as healthy. Scenario 3 — yellow tile 233 → 391 → 539/500 ₪, zoomed shaded dip, agent only on 17.7, manager report "floor: planned visit → agent raised to next business day".
 - Tests: 79 (+22 UI compile/import, Hebrew urgency).
+
+### Stage 5 — round 4, part 1 (2026-12-02)
+- Event board is **one list**: the current event (open, full detail) on top, then the last 5 past incidents as static one-line rows (date, inverter, description, status dot), all in one card. Alerts now use the same card surface as every other rectangle.
+- Flow: after the agent, the sidebar button shows a **disabled "שליחת טכנאי"** (it only shows the stage). Approval happens only on the board. After approval the status is "טכנאי נשלח" and the button becomes **"הטכנאי סיים"**, which opens an `st.dialog` ("the technician is back — was the agent right?", right/wrong + actual cause). Feedback goes to the DB and the audit log, and the status becomes "טופל".
+- **Duplicate audit rows fixed:** each checkpoint's pipeline result is cached per scenario (`step_cache`), so back → forward never re-runs a step. Verified: one scanner row for 14.7 12:00 after back + forward.
+- Audit log: collapsed `st.expander`, Hebrew component/action names, checkbox on the right (one row at a time) to show the full JSON, and backup-mode rows hidden (they stay in the DB).
+- Sidebar scenario bullets in small text. Scenario 3 chart: the other inverters are back as faint thin lines behind INV-07, the median and a more opaque loss area. The disabled primary button now looks disabled.

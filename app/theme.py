@@ -38,6 +38,9 @@ def css(t: dict) -> str:
 [data-testid="stMetric"], [data-testid="stStatusWidget"], [data-testid="stTable"] {{
   background: {t['card']} !important; border-color: {t['border']} !important; border-radius: 14px;
 }}
+/* alerts: same card surface as every other rectangle; the coloured icon and text keep the meaning */
+[data-testid="stAlertContainer"], [data-testid="stAlert"] [role="alert"] {{
+  background: {t['card']} !important; border: 1px solid {t['border']} !important; border-radius: 14px; }}
 [data-testid="stMetric"] {{ padding: 12px 14px; }}
 [data-testid="stMetricLabel"] p {{ color: {t['muted']}; }}
 /* small metric cards inside the manager report: text must fit, never truncate */
@@ -47,6 +50,7 @@ def css(t: dict) -> str:
 .st-key-mgr_metrics [data-testid="stMetricDelta"] {{ font-size: 0.75rem !important; }}
 .stButton button[kind="primary"] {{ background: {t['accent']}; border-color: {t['accent']}; color: #04121a; font-weight: 600; }}
 .stButton button[kind="primary"]:hover {{ filter: brightness(1.1); }}
+.stButton button[kind="primary"]:disabled {{ background: transparent; color: {t['muted']}; border-color: {t['border']}; }}
 h1, h2, h3, h4, h5, h6 {{ color: {t['text']}; }}
 .st-key-notif_card, .st-key-notif_head, .st-key-notif_week {{ border-inline-start: 4px solid {t['accent']} !important; }}
 </style>"""

@@ -32,7 +32,7 @@ with st.sidebar:
         ds.reset(choice)
         st.rerun()
     with st.container(border=True):
-        st.markdown("\n".join(f"- {b}" for b in sc.get("bullets", [])))
+        st.caption("  \n".join(f"• {b}" for b in sc.get("bullets", [])))
     label, enabled = ds.next_label()
     st.button(label, key="btn_next", on_click=ds.advance, disabled=not enabled, type="primary", width="stretch",
               icon=":material/skip_next:")
@@ -113,80 +113,89 @@ cur = sc.get("curtailment")
 cap = (config.INVERTER_AC_KW * cur["limit_pct"] / 100,
        (f"{sc['date']} {cur['start']}", f"{sc['date']} {cur['end']}")) if cur else (None, None)
 shade = bool(res["watchlist"]) or bool(ss.request and ss.request["mode"] == "investigation")
-# Scenario 3: only INV-07 vs. its model median, daytime, zoomed — the 7.5% dip must be obvious.
-st.plotly_chart(charts.production_chart(ss.now, focus, days=max(1, watch_days), shade_loss=shade, context=not shade,
+# Scenario 3: INV-07 vs. its model median, daytime, zoomed so the 7.5% dip is obvious; the other inverters stay
+# as thin, faint lines in the background like in a real monitoring screen.
+st.plotly_chart(charts.production_chart(ss.now, focus, days=max(1, watch_days), shade_loss=shade, context=True,
                                         hours=(9, 17) if shade else (5, 20), zoom=shade,
                                         cap_kw=cap[0], cap_window=cap[1]),
                 config={"displayModeBar": False},
                 alt=f"ייצור כל הממירים עד {now:%H:%M}" + (f", {focus} מודגש מול חציון הדגם" if focus else ""))
 
-# ----------------------------------------------------------------------------- event board
+
+@st.dialog("הטכנאי חזר מהשטח")
+def feedback_dialog():
+    st.markdown("האם האבחנה של הסוכן הייתה נכונה?")
+    st.caption(f"הסוכן אבחן: {report_card.FAULT_HE[ss.agent['rendered']['fault_type']]}")
+    verdict = st.segmented_control("האבחנה", ["צדק", "לא צדק"], key="fb_verdict", label_visibility="collapsed")
+    actual = st.text_input("הסיבה בפועל", key="fb_actual", placeholder="למשל: מאוורר תקין, המסננים היו סתומים")
+    if st.button("שמור משוב", key="btn_feedback", type="primary", disabled=verdict is None, icon=":material/save:"):
+        with connect(config.WORKING_DB) as conn:
+            ss.feedback_id = incidents.record_feedback(conn, ss.incident_id, ss.agent["rendered"]["fault_type"],
+                                                       verdict == "צדק", actual or None, None, ss.now)
+        ss.feedback_dialog = False
+        st.rerun()
+
+
+if ss.get("feedback_dialog") and not ss.feedback_id:
+    ss.feedback_dialog = False
+    feedback_dialog()
+
+# ----------------------------------------------------------------------------- event board: one list
 st.subheader(":material/dashboard: לוח אירועים")
 case = next((c for c in res["cases"] if c["urgency_floor"]), None)
 info_case = next((c for c in res["cases"] if c["rule"] in ("R2", "R3")), None)
 watch = res["watchlist"][0] if res["watchlist"] else None
 summaries = res.get("summaries") or []
 
-if case or watch or ss.request:
-    inv = (ss.request or case or watch)["inverter_id"]
-    with st.container(border=True):
-        kind = "ממיר נפל" if (case and case["rule"] == "R1") else "ירידה חלקית — במעקב"
-        event_board.event_header(f"{inv} · {kind}", event_board.status_of(ss))
-        event_board.timeline(event_board.stage_of(ss))
-        event_board.code_decision(case, ss.request, watch)
+with st.container(border=True):
+    if case or watch or ss.request:                       # the current event, open with every detail
+        inv = (ss.request or case or watch)["inverter_id"]
+        with st.container(border=True):
+            kind = "ממיר נפל" if (case and case["rule"] == "R1") else "ירידה חלקית — במעקב"
+            event_board.event_header(f"{inv} · {kind}", event_board.status_of(ss), now)
+            event_board.timeline(event_board.stage_of(ss))
+            event_board.code_decision(case, ss.request, watch)
 
-        if ss.request:
-            if ss.run_agent:
-                run_agent(ss.scenario, lambda on_step: investigate(
-                    config.WORKING_DB, ss.request, ss.now, label=f"{ss.scenario}_investigator", on_step=on_step))
-            elif ss.agent:
-                agent_panel.render_done(ss.agent)
-            else:
-                mode = "תדריך לטכנאי" if ss.request["mode"] == "briefing" else "חקירה"
-                st.caption(f":material/smart_toy: הקוד ביקש מהסוכן {mode}. לחץ \"הפעל את סוכן החקירה\" בסרגל.")
-
-        if ss.agent and ss.agent.get("rendered"):
-            report_card.render(ss.agent, ss.now)
-            if ss.incident_id is None:
-                if st.button("אשר שליחת טכנאי", key="btn_approve", type="primary", icon=":material/how_to_reg:"):
-                    with connect(config.WORKING_DB) as conn:
-                        ss.incident_id = incidents.approve_dispatch(conn, ss.agent, ss.now)
-                    ss.history.append({k: ss.get(k) for k in ds.SNAPSHOT_KEYS} | {"incident_id": None})
-                    ss.cp = len(ds.checkpoints(ss.scenario))
-                    st.rerun()
-                st.caption("האישור נרשם כקריאה במאגר וביומן. בהדגמה לא נשלח טכנאי בפועל.")
-            else:
-                st.success(f"נפתחה קריאה {ss.incident_id} והתדריך צורף אליה. הסטטוס: טכנאי נשלח.",
-                           icon=":material/task_alt:")
-                if ss.feedback_id is None:
-                    st.markdown("**הסוכן צדק?** (בעולם אמיתי: חלק מטופס סגירת הקריאה של הטכנאי)")
-                    fb = st.feedback("thumbs", key="fb_thumbs")
-                    actual = st.text_input("הסיבה בפועל (אם הסוכן טעה)", key="fb_actual")
-                    if st.button("שמור משוב", key="btn_feedback", disabled=fb is None, icon=":material/save:"):
-                        with connect(config.WORKING_DB) as conn:
-                            ss.feedback_id = incidents.record_feedback(
-                                conn, ss.incident_id, ss.agent["rendered"]["fault_type"], fb == 1, actual or None,
-                                None, ss.now)
-                        st.rerun()
+            if ss.request:
+                if ss.run_agent:
+                    run_agent(ss.scenario, lambda on_step: investigate(
+                        config.WORKING_DB, ss.request, ss.now, label=f"{ss.scenario}_investigator", on_step=on_step))
+                elif ss.agent:
+                    agent_panel.render_done(ss.agent)
                 else:
-                    st.caption(f":material/check: משוב נשמר ({ss.feedback_id}) — ייכנס למדד האמינות בדוח השבועי.")
-elif info_case or summaries:
-    with st.container(border=True):
-        title = "הגבלת רשת" if (info_case and info_case["rule"] == "R2") or summaries else "מזג אוויר"
-        event_board.event_header(f"{title} — נרשם, לא תקלה", "info")
-        if summaries:
-            s = summaries[0]
-            st.markdown(f"ההוראה {s['order_id']} ({s['start_ts'][11:]}–{s['end_ts'][11:]}, תקרה {s['limit_pct']:.0f}%) "
-                        f"הסתיימה. אנרגיה שלא יוצרה: **{s['lost_mwh']:.1f} MWh ≈ {s['lost_ils']:,.0f} ₪** — לדוח השבועי.")
-        elif cur:
-            st.markdown(f"מנהל הרשת הורה על תקרה של {cur['limit_pct']}% בין {cur['start']} ל-{cur['end']}. "
-                        "כל האתר יורד יחד — **הקוד זיהה את ההוראה, הסוכן לא הופעל.**")
-        st.caption(":material/rule: כלל R2 · אין צורך בטכנאי")
-else:
-    st.caption("אין אירועים פתוחים.")
+                    mode = "תדריך לטכנאי" if ss.request["mode"] == "briefing" else "חקירה"
+                    st.caption(f":material/smart_toy: הקוד ביקש מהסוכן {mode}. לחץ \"הפעל את סוכן החקירה\" בסרגל.")
 
-event_board.history(ss.now, exclude={ss.incident_id} if ss.incident_id else set())
+            if ss.agent and ss.agent.get("rendered"):
+                report_card.render(ss.agent, ss.now)
+                if ss.incident_id is None:
+                    if st.button("אשר שליחת טכנאי", key="btn_approve", type="primary", icon=":material/how_to_reg:"):
+                        with connect(config.WORKING_DB) as conn:
+                            ss.incident_id = incidents.approve_dispatch(conn, ss.agent, ss.now)
+                        st.rerun()
+                    st.caption("האישור נרשם כקריאה במאגר וביומן. בהדגמה לא נשלח טכנאי בפועל.")
+                elif ss.feedback_id is None:
+                    st.success(f"נפתחה קריאה {ss.incident_id} והתדריך צורף אליה — טכנאי נשלח.",
+                               icon=":material/local_shipping:")
+                else:
+                    st.success(f"קריאה {ss.incident_id} טופלה. המשוב נשמר ({ss.feedback_id}) — ייכנס למדד האמינות "
+                               "בדוח השבועי.", icon=":material/task_alt:")
+    elif info_case or summaries:                          # curtailment: an info event, not a fault
+        with st.container(border=True):
+            title = "הגבלת רשת" if (info_case and info_case["rule"] == "R2") or summaries else "מזג אוויר"
+            event_board.event_header(f"{title} — נרשם, לא תקלה", "info", now)
+            if summaries:
+                s = summaries[0]
+                st.markdown(f"ההוראה {s['order_id']} ({s['start_ts'][11:]}–{s['end_ts'][11:]}, תקרה "
+                            f"{s['limit_pct']:.0f}%) הסתיימה. אנרגיה שלא יוצרה: **{s['lost_mwh']:.1f} MWh ≈ "
+                            f"{s['lost_ils']:,.0f} ₪** — לדוח השבועי.")
+            elif cur:
+                st.markdown(f"מנהל הרשת הורה על תקרה של {cur['limit_pct']}% בין {cur['start']} ל-{cur['end']}. "
+                            "כל האתר יורד יחד — **הקוד זיהה את ההוראה, הסוכן לא הופעל.**")
+            st.caption(":material/rule: כלל R2 · אין צורך בטכנאי")
+    else:
+        st.caption("אין אירועים פתוחים.")
+    event_board.history_rows(ss.now, exclude={ss.incident_id} if ss.incident_id else set())
 
 # ----------------------------------------------------------------------------- audit log
-st.divider()
 audit_panel.render(since_id=ss.audit_since)

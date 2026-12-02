@@ -70,14 +70,15 @@ def code_decision(case: dict | None, request: dict | None, watch: dict | None) -
         st.markdown("  \n".join(lines))
 
 
-def event_header(title: str, state: str) -> None:
+def event_header(title: str, state: str, when: pd.Timestamp) -> None:
     head = st.container(horizontal=True, vertical_alignment="center")
     head.markdown(f"#### {title}")
-    head.markdown(DOT[state])
+    head.markdown(f"{DOT[state]} · {when:%d.%m.%Y}")
 
 
-def history(now: str, exclude: set[str]) -> None:
-    """Static list of past incidents (no clicks, nothing expands)."""
+def history_rows(now: str, exclude: set[str]) -> None:
+    """The rest of the event list: the last past incidents, one static line each (date, inverter,
+    description, status) — no clicks, nothing expands."""
     with connect(config.WORKING_DB, read_only=True) as conn:
         rows = conn.execute("SELECT id, inverter_id, detected_at, symptom, fault_type, status, closed_at, "
                             "root_cause_actual FROM incidents WHERE detected_at <= ? ORDER BY detected_at DESC "
@@ -88,8 +89,7 @@ def history(now: str, exclude: set[str]) -> None:
             continue
         state = "open" if r["status"] == "open" else ("done" if r["closed_at"] and r["closed_at"] <= now else "in_progress")
         what = r["root_cause_actual"] or SYMPTOM_HE.get(r["symptom"], r["symptom"])
-        lines.append(f"{DOT[state]} &nbsp; {pd.Timestamp(r['detected_at']):%d.%m.%Y} · **{r['inverter_id'] or 'אתר'}** · "
-                     f"{FAULT_HE.get(r['fault_type'], r['fault_type'])} — {what[:70]}")
-    with st.container(border=True):
-        st.markdown(f"**:material/history: היסטוריה** · {HISTORY_ROWS} האחרונות")
-        st.markdown("  \n".join(lines[:HISTORY_ROWS]))
+        lines.append(f"{pd.Timestamp(r['detected_at']):%d.%m.%Y} · **{r['inverter_id'] or 'אתר'}** · "
+                     f"{FAULT_HE.get(r['fault_type'], r['fault_type'])} — {what[:70]} &nbsp; {DOT[state]}")
+    st.caption(f":material/history: אירועים קודמים · {HISTORY_ROWS} האחרונים")
+    st.markdown(chr(10).join(f"- {l}" for l in lines[:HISTORY_ROWS]))
