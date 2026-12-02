@@ -41,7 +41,7 @@ def reset(key: str) -> None:
     st.session_state.update(scenario=key, cp=0, now=None, prev_now=None, step=None, request=None, agent=None,
                             agent_cache=None, run_agent=False, incident_id=None, feedback_id=None,
                             audit_since=audit_since, history=[], step_cache={}, feedback_dialog=False,
-                            event_open=True, event_note=None, note_input="",
+                            event_open=False, event_note=None, note_input="",
                             weekly_open=False)
     advance(record=False)
 
@@ -64,8 +64,8 @@ def _jump_from_url() -> None:
     reset(f"scenario_{q['s']}")
     for _ in range(int(q.get("steps", 0))):
         advance()
-    if q.get("open"):                       # ?open=1: the weekly report row opened
-        ss.weekly_open = True
+    if q.get("open"):                       # ?open=1: the current event / the weekly report row opened
+        ss.weekly_open = ss.event_open = True
 
 
 def next_item() -> str | None:
@@ -89,8 +89,8 @@ def advance(record: bool = True) -> None:
         return
     if record:
         ss.history.append(_snapshot())
-    ss.event_open = True                         # arriving at a step: the current event is open
     if item == "agent":
+        ss.event_open = True                     # the agent runs (or its result shows) inside the event: open it
         if ss.agent_cache is not None:
             ss.agent = ss.agent_cache            # already ran once in this scenario: don't run it again
         elif ss.request:

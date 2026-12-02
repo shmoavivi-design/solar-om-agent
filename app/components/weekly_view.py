@@ -114,7 +114,7 @@ def report(view: dict, now: str) -> None:
     with st.container(border=True):
         head = st.container(horizontal=True, vertical_alignment="center")
         head.markdown("#### :material/summarize: השורה התחתונה")
-        head.badge("פרשנות AI", icon=":material/auto_awesome:", color="violet")
+        head.badge("פרשנות AI", icon=":material/auto_awesome:", color="primary")
         st.markdown("\n".join(f"- {p}" for p in r["bottom_line"]))
 
     by_key = {s["key"]: s for s in r["sections"]}

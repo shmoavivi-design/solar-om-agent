@@ -26,7 +26,7 @@ URG_ICON = {"now": ":material/notification_important:", "next_business_day": ":m
 
 
 def _badges(view: dict, row) -> None:
-    row.badge("פרשנות AI", icon=":material/auto_awesome:", color="violet")
+    row.badge("פרשנות AI", icon=":material/auto_awesome:", color="primary")
     if view["status"] == "unverified":
         row.badge("לא אומת", icon=":material/warning:", color="orange")
     else:
@@ -81,22 +81,37 @@ def plain(text: str) -> str:
     return text
 
 
-def manager_report(view: dict, now: str) -> None:
-    """2. Collapsed report: interpretation + code-computed chart."""
+def findings(view: dict, now: str) -> None:
+    """The agent's findings at a glance: diagnosis, confidence, urgency (with the plain-words tag next to it when
+    the agent raised the level the code set), and the probable cause."""
     r, req = view["rendered"], view["request"]
     floor = req.get("urgency_floor")
     raised = floor and rank(r["recommended_urgency"]) > rank(floor)
-    with st.expander(":material/description: דוח לפרויקטור", expanded=False):
-        _badges(view, st.container(horizontal=True))
-        st.markdown(f"**סיבה משוערת:** {r['probable_cause']}")
-        cols = st.container(key="mgr_metrics").columns(3)
-        cols[0].metric("סוג תקלה", FAULT_HE[r["fault_type"]], border=True)
-        cols[1].metric("ביטחון", CONF_HE[r["confidence"]], border=True)
-        # The tag appears only when the agent raised the level the code set, in plain words; otherwise none.
-        cols[2].metric("דחיפות", LABELS_HE[r["recommended_urgency"]], border=True,
-                       delta=raise_tag(view, now) if raised else None, delta_color="orange", delta_arrow="up")
-        st.caption(f":material/gavel: **נימוק הדחיפות:** {plain(r['urgency_reason'])}")
+    cols = st.container(key="mgr_metrics").columns(3)
+    cols[0].metric("אבחנה", FAULT_HE[r["fault_type"]], border=True)
+    cols[1].metric("ביטחון", CONF_HE[r["confidence"]], border=True)
+    cols[2].metric("דחיפות", LABELS_HE[r["recommended_urgency"]], border=True,
+                   delta=raise_tag(view, now) if raised else None, delta_color="orange", delta_arrow="up")
+    st.markdown(f"**סיבה משוערת:** {r['probable_cause']}")
 
+
+def ai_head(view: dict | None) -> None:
+    """Title of the turquoise box: 'after investigation (agent)' + the AI badge (+ validator verdict)."""
+    head = st.container(horizontal=True, vertical_alignment="center")
+    head.markdown("**:material/auto_awesome: לאחר חקירה (סוכן)**")
+    head.badge("פרשנות AI", icon=":material/auto_awesome:", color="primary")
+    if view and view.get("rendered"):
+        if view["status"] == "unverified":
+            head.badge("לא אומת", icon=":material/warning:", color="orange")
+        else:
+            head.badge("אומת ע\"י הבודק", icon=":material/verified:", color="green")
+
+
+def manager_report(view: dict, now: str) -> None:
+    """2. Collapsed report: the evidence behind the findings + a code-computed chart."""
+    r, req = view["rendered"], view["request"]
+    with st.expander(":material/description: דוח לפרויקטור — ראיות וגרף", expanded=False):
+        st.caption(f":material/gavel: **נימוק הדחיפות:** {plain(r['urgency_reason'])}")
         st.markdown("###### ראיות")
         for e in r["evidence"]:
             st.markdown(f":material/{SRC_ICON[e['source_type']]}: {e['text']} "
@@ -132,6 +147,7 @@ def technician_brief(view: dict) -> None:
 
 
 def render(view: dict, now: str) -> None:
-    notification(view, now)
+    """Inside the turquoise box: findings, then the collapsed report and technician brief."""
+    findings(view, now)
     manager_report(view, now)
     technician_brief(view)

@@ -9,7 +9,8 @@ import streamlit as st
 from app.theme import current
 
 t = current()
-AI, CODE, DATA, HUMAN = "#a78bfa", "#338ced", "#8ea0bd", t["accent"]
+# grey = code, turquoise = AI — the same colour language as the demo
+AI, CODE, DATA, HUMAN = t["accent"], "#9ca3af", "#64748b", "#a78bfa"
 
 STAGES = [
     ("1", "הבנת צרכים", [
@@ -62,20 +63,21 @@ flow = '<span class="aw-farrow">←</span>'.join(
 agents = "".join(f'<div class="aw-agent"><b>{esc(n)}:</b> {esc(a)} <span class="aw-farrow">←</span> {esc(b)}</div>'
                  for n, a, b in AGENTS)
 
+st.markdown(":material/account_tree: **ארכיטקטורה וסדר עבודה**")   # same head line as every tab
+
 st.html(f"""<style>
 .aw {{direction:rtl; color:{t['text']}; font-family:inherit;}}
-.aw-title {{font-size:1.25rem; font-weight:800; margin:0 0 10px;}}
 .aw-row {{display:grid; grid-template-columns:repeat(3, minmax(0,1fr) 26px) minmax(0,1fr); align-items:stretch;}}
 .aw-card {{background:{t['card']}; border:1px solid {t['border']}; border-radius:14px; padding:12px 13px 11px;
   display:flex; flex-direction:column; gap:8px;}}
 .aw-head {{font-size:1.08rem; font-weight:800; display:flex; align-items:center; gap:8px;}}
-.aw-num {{display:inline-flex; width:24px; height:24px; border-radius:50%; background:{t['accent']}; color:#04121a;
+.aw-num {{display:inline-flex; width:24px; height:24px; border-radius:50%; background:{t['muted']}; color:#04121a;
   font-size:.85rem; align-items:center; justify-content:center;}}
 .aw-glabel {{font-size:.72rem; color:{t['muted']}; font-weight:700; margin-bottom:3px;}}
 .aw-tags {{display:flex; flex-wrap:wrap; gap:4px;}}
 .aw-tag {{background:{t['card2']}; border:1px solid {t['border']}; border-radius:999px; padding:2px 9px;
   font-size:.78rem; line-height:1.35;}}
-.aw-note {{font-size:.8rem; border-inline-start:3px solid {AI}; padding:3px 8px; background:rgba(167,139,250,.08);
+.aw-note {{font-size:.8rem; border-inline-start:3px solid {AI}; padding:3px 8px; background:rgba(34,211,238,.07);
   border-radius:4px; line-height:1.35;}}
 .aw-here {{margin-top:auto; font-size:.8rem; color:{t['muted']}; line-height:1.4; border-top:1px solid {t['border']};
   padding-top:7px;}}
@@ -93,7 +95,6 @@ st.html(f"""<style>
 .aw-sim {{margin-top:12px; font-size:.8rem; color:{t['muted']};}}
 </style>
 <div class="aw">
-<div class="aw-title">ארכיטקטורה וסדר עבודה</div>
 <div class="aw-row">{''.join(cards)}</div>
 <div class="aw-bottom">
   <div class="aw-box"><h4>הזרימה בכל אירוע</h4><div class="aw-flow">{flow}</div></div>

@@ -30,7 +30,9 @@ def css(t: dict) -> str:
 [data-testid="stSidebar"][aria-expanded="false"] {{ border: none !important; box-shadow: none !important; background: transparent; }}
 [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarContent"],
 [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarUserContent"] {{ visibility: hidden; }}
-[data-testid="stHeader"] {{ background: transparent; }}
+/* top tabs bar: opaque, so content scrolling under it never shows through; a hairline + soft shadow below */
+[data-testid="stHeader"] {{ background: {t['bg']} !important; border-bottom: 1px solid {t['border']};
+  box-shadow: 0 2px 8px rgba(0,0,0,.35); }}
 /* product look: no Deploy button, no Streamlit main menu */
 [data-testid="stAppDeployButton"], [data-testid="stMainMenu"], #MainMenu {{ display: none !important; }}
 /* every card / rectangle: one uniform surface, slightly lighter than the page */
@@ -50,12 +52,23 @@ def css(t: dict) -> str:
 [data-testid="stMetricLabel"] *, [data-testid="stMetricValue"] * {{ white-space: normal !important; overflow: visible !important;
   text-overflow: clip !important; }}
 /* compact page head: the site name / clock line sits right under the top tabs */
-[data-testid="stMainBlockContainer"] {{ padding-top: 2.6rem !important; }}
+[data-testid="stMainBlockContainer"] {{ padding-top: 4rem !important; }}
 /* the one thin strip under the head (counts + the code's alerts) */
 .st-key-kpi_strip {{ padding: 4px 12px !important; gap: 0.4rem 1.1rem !important; }}
 .st-key-kpi_strip p {{ font-size: 0.88rem; line-height: 1.5; }}
-/* event list rows: the current event's row and the history lines, same type size */
-.st-key-event_row {{ gap: 0.3rem !important; }}
+/* event list: one continuous list — the current event's row sits tight against the history rows */
+.st-key-event_list {{ gap: 0.2rem !important; }}
+.st-key-event_row {{ gap: 0.3rem !important; min-height: 0; }}
+.st-key-event_row button {{ min-height: 0 !important; padding: 0 4px !important; line-height: 1; }}
+.ev-row {{ display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
+.ev-sq {{ display: inline-block; width: 14px; height: 14px; border-radius: 3px; flex: none; vertical-align: -2px;
+  margin-inline-end: 4px; }}
+.ev-urg {{ border: 1px solid {t['muted']}; color: {t['text']}; border-radius: 6px; padding: 0 7px; font-size: .8rem;
+  line-height: 1.5; white-space: nowrap; }}
+.ev-legend {{ font-size: .85rem; color: {t['muted']}; }}
+/* grey = code, turquoise = AI — everywhere in the app */
+.st-key-box_code {{ background: rgba(142,160,189,.12) !important; border-color: rgba(142,160,189,.45) !important; }}
+.st-key-box_ai {{ background: rgba(34,211,238,.06) !important; border: 1.5px solid {t['accent']} !important; }}
 /* small metric cards inside the manager report: text must fit, never truncate */
 .st-key-mgr_metrics [data-testid="stMetricValue"] {{ font-size: 1rem !important; }}
 .st-key-mgr_metrics [data-testid="stMetricValue"] *, .st-key-mgr_metrics [data-testid="stMetricDelta"] * {{

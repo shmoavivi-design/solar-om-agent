@@ -20,7 +20,7 @@ def source(system: str, tools: str, note: str = "") -> None:
     st.caption(f":material/hub: מייצג: **{system}** · הסוכן קורא דרך: `{tools}`" + (f" · {note}" if note else ""))
 
 
-st.title(":material/database: מקורות נתונים")
+st.markdown(":material/database: **מקורות נתונים**")   # same head line as every tab
 st.caption("כל מה שהסוכנים יכולים לקרוא — קריאה בלבד. בהדגמה כל מאגר הוא טבלה; במערכת אמיתית — מחבר למערכת הארגון.")
 
 tabs = st.tabs(["נתוני ייצור", "תקלות והערות טכנאים", "רכיבים ואחריות", "מדריך יצרן", "מזג אוויר",

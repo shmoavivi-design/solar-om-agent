@@ -50,7 +50,7 @@ with st.sidebar:
 def run_agent(kind: str, live) -> None:
     """Run the agent in place with live steps (or the saved run); store the result."""
     ss.run_agent = False
-    status = st.status("הסוכן עובד… קורא נתונים דרך הכלים שלו", expanded=True)   # spinner while waiting
+    status = st.status("הסוכן חוקר… קורא נתונים דרך הכלים שלו", expanded=True)   # spinner while waiting
 
     def on_step(s):
         with status:
@@ -161,23 +161,25 @@ def save_note(inv: str) -> None:
 
 
 def fault_event_body(inv: str) -> None:
-    """The current fault / watch event, open: timeline, code decision, agent, report, approval, note."""
+    """The current fault / watch event, open: stage bar, the code's box (grey), the agent's box (turquoise),
+    the alert sent to the project manager, the human approval, the note."""
     event_board.timeline(event_board.stage_of(ss))
-    event_board.code_decision(case, ss.request, watch)
+    event_board.code_box(case, ss.request, watch)
 
-    if ss.request:
-        if ss.run_agent:
-            run_agent(ss.scenario, lambda on_step: investigate(
-                config.WORKING_DB, ss.request, ss.now, label=f"{ss.scenario}_investigator", on_step=on_step,
-                timeout_s=config.AGENT_DEADLINE_S["investigator"]))
-        elif ss.agent:
-            agent_panel.render_done(ss.agent)
-        else:
-            mode = "תדריך לטכנאי" if ss.request["mode"] == "briefing" else "חקירה"
-            st.caption(f":material/smart_toy: הקוד ביקש מהסוכן {mode}. לחץ \"הפעל את סוכן החקירה\" בסרגל.")
+    if ss.request and (ss.run_agent or ss.agent):
+        with st.container(border=True, key="box_ai"):
+            report_card.ai_head(None if ss.run_agent else ss.agent)
+            if ss.run_agent:
+                run_agent(ss.scenario, lambda on_step: investigate(
+                    config.WORKING_DB, ss.request, ss.now, label=f"{ss.scenario}_investigator", on_step=on_step,
+                    timeout_s=config.AGENT_DEADLINE_S["investigator"]))
+            else:
+                agent_panel.render_done(ss.agent)
+            if ss.agent and ss.agent.get("rendered"):
+                report_card.render(ss.agent, ss.now)
 
     if ss.agent and ss.agent.get("rendered"):
-        report_card.render(ss.agent, ss.now)
+        report_card.notification(ss.agent, ss.now)
         if ss.incident_id is None:
             if st.button("אשר שליחת טכנאי", key="btn_approve", type="primary", icon=":material/how_to_reg:"):
                 with connect(config.WORKING_DB) as conn:
@@ -202,30 +204,25 @@ def fault_event_body(inv: str) -> None:
 
 with st.container(border=True):
     event_board.legend()
-    # One continuous list: the current event first (same row format, opens on arrival, can be collapsed),
-    # then the past incidents.
-    if case or watch or ss.request:
-        inv = (ss.request or case or watch)["inverter_id"]
-        what = "ממיר נפל" if (case and case["rule"] == "R1") else "ירידה חלקית — במעקב"
-        if ss.agent and ss.agent.get("rendered"):
-            what += f" — {report_card.FAULT_HE[ss.agent['rendered']['fault_type']]}"
-        if event_board.event_header(event_board.status_of(ss), now, inv, what, force_open=ss.run_agent):
-            with st.container(border=True):
-                fault_event_body(inv)
-    elif info_case or summaries:                          # curtailment: an info event, not a fault
-        title = "הגבלת רשת" if (info_case and info_case["rule"] == "R2") or summaries else "מזג אוויר"
-        if event_board.event_header("info", now, "כל האתר", f"{title} — נרשם, לא תקלה"):
-            with st.container(border=True):
-                if summaries:
-                    s = summaries[0]
-                    st.markdown(f"ההוראה {s['order_id']} ({s['start_ts'][11:]}–{s['end_ts'][11:]}, תקרה "
-                                f"{s['limit_pct']:.0f}%) הסתיימה. אנרגיה שלא יוצרה: **{s['lost_mwh']:.1f} MWh ≈ "
-                                f"{s['lost_ils']:,.0f} ₪** — לדוח השבועי.")
-                elif cur:
-                    st.markdown(f"מנהל הרשת הורה על תקרה של {cur['limit_pct']}% בין {cur['start']} ל-{cur['end']}. "
-                                "כל האתר יורד יחד — **הקוד זיהה את ההוראה, הסוכן לא הופעל.**")
-                st.caption(":material/rule: כלל R2 · אין צורך בטכנאי")
-    event_board.history_rows(ss.now, exclude={ss.incident_id} if ss.incident_id else set())
+    # One continuous list: the current event first (same row format, closed until clicked), then the past
+    # incidents. Row: status square · urgency (text, the final one) · date · inverter · description.
+    with st.container(key="event_list"):
+        if case or watch or ss.request:
+            inv = (ss.request or case or watch)["inverter_id"]
+            what = "ממיר נפל" if (case and case["rule"] == "R1") else "ירידה חלקית — במעקב"
+            urgency = (ss.request or case or {}).get("urgency_floor")
+            if ss.agent and ss.agent.get("rendered"):
+                what += f" — {report_card.FAULT_HE[ss.agent['rendered']['fault_type']]}"
+                urgency = ss.agent["rendered"]["recommended_urgency"]
+            if event_board.event_header(event_board.status_of(ss), urgency, now, inv, what, force_open=ss.run_agent):
+                with st.container(border=True):
+                    fault_event_body(inv)
+        elif info_case or summaries:                      # curtailment: closed by code, not a fault
+            title = "הגבלת רשת" if (info_case and info_case["rule"] == "R2") or summaries else "מזג אוויר"
+            if event_board.event_header("info", None, now, "כל האתר", f"{title} — נרשם, לא תקלה"):
+                with st.container(border=True):
+                    event_board.code_box(None, None, None, curtailment=cur, summary=summaries[0] if summaries else None)
+        event_board.history_rows(ss.now, exclude={ss.incident_id} if ss.incident_id else set())
 
 # ----------------------------------------------------------------------------- audit log
 audit_panel.render(since_id=ss.audit_since)

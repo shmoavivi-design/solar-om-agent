@@ -81,8 +81,10 @@ INCIDENTS = [
          technician_notes="ניתוק רשת, חזר לבד. לא נדרש ביקור.",
          root_cause_actual="מתח רשת חריג", loss_ils=None),
     dict(id="INC-0040", inverter_id="INV-12", detected_at="2026-07-10 09:00", detected_by="rule",
-         symptom="zero_output", fault_type="comms", urgency="planned_visit", status="open",
-         technician_notes=None, root_cause_actual=None, loss_ils=0),
+         symptom="zero_output", fault_type="comms", urgency="planned_visit", status="dispatched",
+         dispatched_at="2026-07-10 14:00",       # in progress: the technician came, a part is on order
+         technician_notes="מודם התקשורת תקול. הממיר מייצר, רק לא מדווח. הוזמן מודם חלופי — ממתינים לחלק.",
+         root_cause_actual=None, loss_ils=0),
     dict(id="INC-0041", inverter_id=None, detected_at="2026-07-08 12:00", detected_by="agent",
          symptom="sensor_mismatch", fault_type="sensor", urgency="planned_visit", status="closed",
          dispatched_at="2026-07-09 08:00", closed_at="2026-07-09 09:30",

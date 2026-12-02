@@ -34,20 +34,21 @@ learned = "".join(f'<div class="hw-card"><div class="hw-ct">{esc(n)}</div><div c
 decisions = "".join(f'<div class="hw-card"><div class="hw-q">"{esc(q)}"</div><div class="hw-now">{arrow} {esc(a)}</div>'
                     f'</div>' for q, a in DECISIONS)
 
+st.markdown(":material/route: **איך עבדתי**")   # same head line as every tab
+
 st.html(f"""<style>
 .hw {{direction:rtl; color:{t['text']}; font-family:inherit;}}
-.hw-title {{font-size:1.25rem; font-weight:800; margin:0 0 10px;}}
 .hw-sec {{font-size:.95rem; font-weight:800; margin:16px 0 8px; color:{t['text']};}}
 .hw-box {{background:{t['card']}; border:1px solid {t['border']}; border-radius:14px; padding:12px 14px;}}
 .hw-flow {{display:flex; align-items:center; flex-wrap:wrap; gap:8px;}}
 .hw-step {{display:inline-flex; align-items:center; gap:7px; background:{t['card2']}; border:1px solid {t['border']};
   border-radius:10px; padding:6px 12px; font-weight:700; font-size:.95rem;}}
-.hw-n {{display:inline-flex; width:22px; height:22px; border-radius:50%; background:{t['accent']}; color:#04121a;
+.hw-n {{display:inline-flex; width:22px; height:22px; border-radius:50%; background:{t['muted']}; color:#04121a;
   font-size:.8rem; align-items:center; justify-content:center;}}
 .hw-arrow {{color:{t['muted']}; font-size:1.1rem;}}
 .hw-times {{display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center;}}
 .hw-time {{border:1px solid {t['border']}; border-radius:999px; padding:3px 12px; font-size:.85rem;}}
-.hw-time b {{color:{t['accent']}; margin-inline-end:6px;}}
+.hw-time b {{color:{t['text']}; margin-inline-end:6px;}}
 .hw-small {{font-size:.8rem; color:{t['muted']}; margin-top:9px;}}
 .hw-grid2 {{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px;}}
 .hw-grid3 {{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:12px;}}
@@ -58,7 +59,6 @@ st.html(f"""<style>
 .hw-now {{font-size:.88rem; margin-top:3px;}}
 </style>
 <div class="hw">
-<div class="hw-title">איך עבדתי</div>
 <div class="hw-box">
   <div class="hw-flow">{process}</div>
   <div class="hw-times"><span class="hw-then">חלוקת הזמן:</span>{time_split}</div>
