@@ -88,3 +88,6 @@ URGENCY_LOSS_ILS_PER_HOUR = 300   # loss rate that raises the urgency floor
 URGENCY_SUN_HOURS_NBD = 2         # ...with at least this many sun hours left → next_business_day
 URGENCY_SUN_HOURS_NOW = 3         # ...with at least this many → now
 HOT_MODULE_TEMP_C = 55            # watchlist symptom tag 'hot_hours_drop' when the drop only shows above this
+
+# --- Escalation of slow handling (SPEC §7.5א, assumptions) --------------------------------------------------
+ESCALATION_NBD_BUSINESS_DAYS = 3  # "next business day" incident still open after this many business days → escalate

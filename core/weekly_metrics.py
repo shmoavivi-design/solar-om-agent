@@ -22,7 +22,7 @@ import numpy as np
 import pandas as pd
 
 import config
-from core import filters, scanner
+from core import escalation, filters, scanner
 
 PLAN_SOILING_ALLOWANCE = 0.01      # the plan assumes 1% "normal" soiling (generator/build.py)
 CLEANING_LEAD_DAYS = 2             # "clean now" = cleaning done 2 days after the report
@@ -162,6 +162,11 @@ def compute(conn, week_start: str = config.WEEKLY_WEEK_START, report_date: str =
     m["cleaning_benefit_ils"] = _m((eom_cl - eom_no) * config.PRICE_ILS_PER_KWH, "₪",
                                    "שווי התוספת עד סוף החודש אם מנקים עכשיו", P_)
     tables["forecast"] = fc_rows
+    # cumulative month-to-date vs plan (the report's one chart)
+    plan_cum = plan_d.cumsum()
+    act = (mtd.actual / 1000).cumsum()
+    tables["cumulative"] = [{"date": d, "plan_mwh": float(plan_cum[d]),
+                             "actual_mwh": float(act[d]) if d in act.index else None} for d in plan_d.index]
 
     # ---------------------------------------------------------------- faults (this week)
     Fs = "faults"
@@ -183,6 +188,17 @@ def compute(conn, week_start: str = config.WEEKLY_WEEK_START, report_date: str =
                                    "הפסד מתקלות שנסגרו השבוע או פתוחות", Fs)
     m["watchlist_count"] = _m(conn.execute("SELECT COUNT(*) FROM watchlist").fetchone()[0], "ממירים",
                               "ממירים במעקב כרגע", Fs)
+    esc = escalation.find(conn, f"{report_date} 08:00")
+    tables["escalations"] = esc
+    m["escalations_count"] = _m(len(esc), "תקלות", "תקלות שלא טופלו בזמן לפי רמת הדחיפות — הוסלמו לראש המחלקה", Fs)
+    if esc:
+        e = esc[0]
+        m["escalated_incident_id"] = _m(e["id"], "מזהה", f"התקלה שהוסלמה ({e['inverter_id']})", Fs)
+        m["escalated_incident_days_open"] = _m(e["days_open"], "ימים", f"{e['id']}: ימים מאז הפתיחה, בלי טכנאי", Fs)
+        m["escalated_incident_business_days"] = _m(e["business_days_open"], "ימי עבודה",
+                                                   f"{e['id']}: ימי עבודה מאז הפתיחה (הסף: "
+                                                   f"{config.ESCALATION_NBD_BUSINESS_DAYS})", Fs)
+        m["escalated_incident_loss_ils"] = _m(e["loss_ils"], "₪", f"{e['id']}: הפסד מצטבר מאז הפתיחה", Fs)
     rec = conn.execute(
         "SELECT inverter_id, fault_type, COUNT(*) n, MIN(detected_at) first, MAX(detected_at) last, "
         "GROUP_CONCAT(id) ids FROM incidents WHERE inverter_id IS NOT NULL AND detected_at >= ? AND detected_at < ? "
@@ -198,13 +214,19 @@ def compute(conn, week_start: str = config.WEEKLY_WEEK_START, report_date: str =
 
     # ---------------------------------------------------------------- degradation
     D = "degradation"
-    dm = pd.read_sql("SELECT d.date, i.model, SUM(actual_kwh) a, SUM(expected_kwh) e FROM daily_summary d "
-                     "JOIN inverters i ON i.id = d.inverter_id WHERE d.date <= ? GROUP BY d.date, i.model",
+    # Healthy inverters only: an inverter-day more than 5% below its model's median is a fault day, not wear
+    # (e.g. INV-16's blown fuse, INC-0037) — it must not look like the whole model wearing out.
+    dm = pd.read_sql("SELECT d.date, i.model, d.actual_kwh / d.expected_kwh AS pr FROM daily_summary d "
+                     "JOIN inverters i ON i.id = d.inverter_id WHERE d.date <= ? AND d.expected_kwh > 0",
                      conn, params=(last_day,))
-    p = dm.assign(pr=dm.a / dm.e).pivot(index="date", columns="model", values="pr")
+    med = dm.groupby(["date", "model"]).pr.transform("median")
+    healthy = dm[dm.pr >= med * (1 - config.DEVIATION_THRESHOLD)]           # drop inverter-days with a fault
+    p = healthy.groupby(["date", "model"]).pr.mean().unstack("model")
     rel = (p.B / p.A).to_numpy()            # soiling and weather hit both models equally → cancel out
-    yrs = np.arange(len(rel)) / 365.25
-    b_excess = -np.polyfit(yrs, rel, 1)[0] * 100
+    # first two weeks vs last two weeks: a ~0.4% change over 3 months is too small for a noisy daily slope
+    n = 14
+    span_years = (len(rel) - n) / 365.25
+    b_excess = (rel[:n].mean() - rel[-n:].mean()) / span_years * 100
     spec = float(conn.execute("SELECT expected_degradation_pct_per_year FROM inverters WHERE model='B' LIMIT 1").fetchone()[0])
     m["degradation_spec_pct_per_year"] = _m(spec, "%", "בלאי שנתי לפי מפרט (שני הדגמים)", D)
     m["degradation_b_excess_pct_per_year"] = _m(b_excess, "%", "בלאי שנתי עודף של דגם B מעבר לדגם A (3 חודשים)", D)

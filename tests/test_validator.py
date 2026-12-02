@@ -164,9 +164,10 @@ def test_substitution(ctx):
 # ---- weekly ------------------------------------------------------------------------------------
 
 def weekly(lessons):
-    secs = [{"key": k, "assessment": "הערכה עם {cumulative_loss_ils}.", "recommendations": ["לפעול"],
+    secs = [{"key": k, "summary_line": "שורה קצרה עם {cumulative_loss_ils}",
+             "points": ["נקודה קצרה עם {cumulative_loss_ils}", "עוד נקודה קצרה"],
              "based_on_metrics": ["cumulative_loss_ils"]} for k in ("plan", "faults", "cleaning", "degradation", "system")]
-    return {"headline": "שבוע סביר", "sections": secs, "proposed_lessons": lessons}
+    return {"bottom_line": ["אחת", "שתיים", "שלוש"], "sections": secs, "proposed_lessons": lessons}
 
 
 def test_weekly(ctx):
@@ -182,8 +183,23 @@ def test_weekly(ctx):
     four["sections"] = four["sections"][:4]
     assert not validator.validate_weekly(conn, four, metrics=metrics)[0].ok
     free = weekly([])
-    free["headline"] = "הפסדנו 12,000 ₪"
+    free["bottom_line"][0] = "הפסדנו 12,000 ₪"
     assert not validator.validate_weekly(conn, free, metrics=metrics)[0].ok
+
+
+def test_weekly_length(ctx):
+    conn, metrics = ctx
+    two = weekly([])
+    two["bottom_line"] = two["bottom_line"][:2]
+    v, _ = validator.validate_weekly(conn, two, metrics=metrics)
+    assert not v.checks["length"]
+    para = weekly([])
+    para["sections"][0]["points"][0] = " ".join(["מילה"] * 25)
+    v, _ = validator.validate_weekly(conn, para, metrics=metrics)
+    assert not v.checks["length"] and any("פסקה" in e for e in v.errors)
+    four = weekly([])
+    four["sections"][1]["points"] = ["א", "ב", "ג", "ד"]
+    assert not validator.validate_weekly(conn, four, metrics=metrics)[0].checks["length"]
 
 
 def test_substitution_drops_repeated_unit():

@@ -55,3 +55,30 @@ def test_system_metrics(w):
     assert v(w, "validator_rejections_week") == 2
     assert v(w, "agent_accuracy_pct") == pytest.approx(60)
     assert v(w, "lessons_active") == 1
+
+
+# ---------------- escalation (SPEC §7.5א) ----------------
+from core import escalation  # noqa: E402
+
+
+def test_business_days_israel():
+    # Sun 5.7 → Thu 9.7: Mon, Tue, Wed, Thu = 4; Fri/Sat don't count; Sun 12.7 counts again
+    assert escalation.business_days_after("2026-07-05 12:00", "2026-07-09 10:00") == 4
+    assert escalation.business_days_after("2026-07-09 10:00", "2026-07-11 10:00") == 0
+    assert escalation.business_days_after("2026-07-05 12:00", "2026-07-12 08:00") == 5
+
+
+def test_escalation_thresholds():
+    assert escalation.overdue("next_business_day", "2026-07-05 12:00", "2026-07-08 23:00") is False   # 3 days
+    assert escalation.overdue("next_business_day", "2026-07-05 12:00", "2026-07-09 08:00") is True    # 4 days
+    assert escalation.overdue("now", "2026-07-05 12:00", "2026-07-05 23:00") is False
+    assert escalation.overdue("now", "2026-07-05 12:00", "2026-07-06 08:00") is True
+    assert escalation.overdue("planned_visit", "2026-06-01 12:00", "2026-07-12 08:00") is False
+
+
+def test_weekly_escalates_inc0037(w):
+    (e,) = w["tables"]["escalations"]
+    assert e["id"] == "INC-0037" and e["inverter_id"] == "INV-16"
+    assert e["days_open"] == 7 and e["business_days_open"] == 5
+    assert 1500 < e["loss_ils"] < 5000
+    assert v(w, "escalations_count") == 1

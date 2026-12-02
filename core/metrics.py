@@ -19,6 +19,7 @@ UNIT_FORMATS = {
     "°C": lambda v: f"{v:.0f}°C",
     "שעות": lambda v: f"{v:.1f} שעות",
     "ימים": lambda v: f"{v:.0f} ימים",
+    "ימי עבודה": lambda v: f"{v:.0f} ימי עבודה",
     "דקות": lambda v: f"{v:.0f} דקות",
     "MWh": lambda v: f"{v:,.1f} MWh",
     "מ\"מ": lambda v: f"{v:.0f} מ\"מ",
@@ -29,7 +30,7 @@ COUNT_UNITS = {"תקלות", "מקרים", "הוראות", "דחיות", "חקי
 
 def fmt(metric: dict) -> str:
     """Display form of a metric value (what replaces {metric_key} in agent text)."""
-    if isinstance(metric["value"], str):          # times ('12:00') and dates ('2026-07-14')
+    if isinstance(metric["value"], str):          # times ('12:00'), dates ('2026-07-14'), ids ('INC-0037')
         return metric["value"]
     if metric["unit"] in COUNT_UNITS:
         return f"{metric['value']:.0f} {metric['unit']}"

@@ -31,3 +31,9 @@ def test_urgency_codes_shown_in_hebrew():
     assert hebrew_urgency("נשארתי ב-'now' כי") == "נשארתי ב-עכשיו כי"
     assert hebrew_urgency("רצפה `planned_visit` → next_business_day") == "רצפה ביקור מתוכנן → יום העבודה הבא"
     assert hebrew_urgency("known issue") == "known issue"      # 'now' only as a whole word
+
+
+def test_fault_codes_shown_in_hebrew():
+    assert hebrew_urgency("תקלת cooling חוזרת") == "תקלת קירור חוזרת"
+    assert hebrew_urgency("sensor_mismatch: פער") == "אי-התאמה לחיישן: פער"
+    assert hebrew_urgency("INV-07 E-031 A-THERMAL") == "INV-07 E-031 A-THERMAL"   # identifiers untouched

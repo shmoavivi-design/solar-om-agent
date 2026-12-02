@@ -23,7 +23,7 @@
       "section": "cleaning"
     },
     "pr_now": {
-      "value": 96.492,
+      "value": 96.484,
       "unit": "%",
       "description": "PR של האתר היום (בלי השפעת תקלות והגבלות)",
       "section": "cleaning"
@@ -35,13 +35,13 @@
       "section": "cleaning"
     },
     "soiling_loss_since_cleaning_ils": {
-      "value": 18478.092,
+      "value": 18535.556,
       "unit": "₪",
       "description": "הפסד מצטבר מאבק מאז הניקוי האחרון",
       "section": "cleaning"
     },
     "soiling_loss_per_day_now_ils": {
-      "value": 1475.938,
+      "value": 1483.206,
       "unit": "₪/יום",
       "description": "הפסד יומי מאבק בקצב הנוכחי",
       "section": "cleaning"
@@ -53,7 +53,7 @@
       "section": "cleaning"
     },
     "cleaning_cost_remaining_ils": {
-      "value": 16521.908,
+      "value": 16464.444,
       "unit": "₪",
       "description": "כמה חסר עד שההפסד המצטבר ישווה לעלות הניקוי",
       "section": "cleaning"
@@ -89,25 +89,25 @@
       "section": "plan"
     },
     "mtd_actual_mwh": {
-      "value": 5126.852,
+      "value": 5110.686,
       "unit": "MWh",
       "description": "ייצור בפועל מתחילת החודש עד אתמול",
       "section": "plan"
     },
     "gap_total_pct": {
-      "value": 2.41,
+      "value": 2.718,
       "unit": "%",
       "description": "הפער מהתכנון מתחילת החודש",
       "section": "plan"
     },
     "gap_total_mwh": {
-      "value": 126.628,
+      "value": 142.794,
       "unit": "MWh",
       "description": "הפער מהתכנון מתחילת החודש",
       "section": "plan"
     },
     "gap_total_ils": {
-      "value": 22793.004,
+      "value": 25702.875,
       "unit": "₪",
       "description": "הפער מהתכנון מתחילת החודש, בכסף",
       "section": "plan"
@@ -125,31 +125,31 @@
       "section": "plan"
     },
     "gap_faults_pct": {
-      "value": 0.369,
+      "value": 0.671,
       "unit": "%",
       "description": "חלק הפער מתקלות ממירים — בשליטה",
       "section": "plan"
     },
     "gap_soiling_pct": {
-      "value": 0.359,
+      "value": 0.366,
       "unit": "%",
       "description": "חלק הפער מאבק מעבר למה שהתכנון מניח — בשליטה",
       "section": "plan"
     },
     "gap_uncontrollable_pct": {
-      "value": 1.682,
+      "value": 1.681,
       "unit": "%",
       "description": "סך הפער שלא בשליטתנו (מזג אוויר + הגבלות)",
       "section": "plan"
     },
     "gap_controllable_pct": {
-      "value": 0.729,
+      "value": 1.037,
       "unit": "%",
       "description": "סך הפער שבשליטתנו (תקלות + אבק)",
       "section": "plan"
     },
     "gap_uncontrollable_share_pct": {
-      "value": 69.773,
+      "value": 61.858,
       "unit": "%",
       "description": "איזה חלק מהפער לא בשליטתנו",
       "section": "plan"
@@ -161,43 +161,43 @@
       "section": "plan"
     },
     "eom_forecast_no_cleaning_mwh": {
-      "value": 14335.238,
+      "value": 14317.727,
       "unit": "MWh",
       "description": "תחזית לסוף החודש בלי ניקוי",
       "section": "plan"
     },
     "eom_forecast_with_cleaning_mwh": {
-      "value": 14498.017,
+      "value": 14481.334,
       "unit": "MWh",
       "description": "תחזית לסוף החודש עם ניקוי בימים הקרובים",
       "section": "plan"
     },
     "eom_gap_no_cleaning_pct": {
-      "value": 1.869,
+      "value": 1.988,
       "unit": "%",
       "description": "פער צפוי מהתכנון בסוף החודש בלי ניקוי",
       "section": "plan"
     },
     "eom_gap_with_cleaning_pct": {
-      "value": 0.754,
+      "value": 0.869,
       "unit": "%",
       "description": "פער צפוי מהתכנון בסוף החודש עם ניקוי",
       "section": "plan"
     },
     "cleaning_benefit_mwh": {
-      "value": 162.779,
+      "value": 163.607,
       "unit": "MWh",
       "description": "תוספת ייצור עד סוף החודש אם מנקים עכשיו",
       "section": "plan"
     },
     "cleaning_benefit_ils": {
-      "value": 29300.175,
+      "value": 29449.321,
       "unit": "₪",
       "description": "שווי התוספת עד סוף החודש אם מנקים עכשיו",
       "section": "plan"
     },
     "incidents_opened_week": {
-      "value": 4.0,
+      "value": 5.0,
       "unit": "תקלות",
       "description": "תקלות שנפתחו השבוע",
       "section": "faults"
@@ -209,13 +209,13 @@
       "section": "faults"
     },
     "incidents_open_now": {
-      "value": 1.0,
+      "value": 2.0,
       "unit": "תקלות",
       "description": "תקלות פתוחות כרגע",
       "section": "faults"
     },
     "faults_loss_week_ils": {
-      "value": 3578.0,
+      "value": 6590.0,
       "unit": "₪",
       "description": "הפסד מתקלות שנסגרו השבוע או פתוחות",
       "section": "faults"
@@ -224,6 +224,36 @@
       "value": 0.0,
       "unit": "ממירים",
       "description": "ממירים במעקב כרגע",
+      "section": "faults"
+    },
+    "escalations_count": {
+      "value": 1.0,
+      "unit": "תקלות",
+      "description": "תקלות שלא טופלו בזמן לפי רמת הדחיפות — הוסלמו לראש המחלקה",
+      "section": "faults"
+    },
+    "escalated_incident_id": {
+      "value": "INC-0037",
+      "unit": "מזהה",
+      "description": "התקלה שהוסלמה (INV-16)",
+      "section": "faults"
+    },
+    "escalated_incident_days_open": {
+      "value": 7.0,
+      "unit": "ימים",
+      "description": "INC-0037: ימים מאז הפתיחה, בלי טכנאי",
+      "section": "faults"
+    },
+    "escalated_incident_business_days": {
+      "value": 5.0,
+      "unit": "ימי עבודה",
+      "description": "INC-0037: ימי עבודה מאז הפתיחה (הסף: 3)",
+      "section": "faults"
+    },
+    "escalated_incident_loss_ils": {
+      "value": 2868.0,
+      "unit": "₪",
+      "description": "INC-0037: הפסד מצטבר מאז הפתיחה",
       "section": "faults"
     },
     "inv07_cooling_incidents_90d": {
@@ -245,25 +275,25 @@
       "section": "degradation"
     },
     "degradation_b_excess_pct_per_year": {
-      "value": 2.002,
+      "value": 1.013,
       "unit": "%",
       "description": "בלאי שנתי עודף של דגם B מעבר לדגם A (3 חודשים)",
       "section": "degradation"
     },
     "degradation_b_estimated_pct_per_year": {
-      "value": 2.502,
+      "value": 1.513,
       "unit": "%",
       "description": "הערכת הבלאי השנתי בפועל של דגם B",
       "section": "degradation"
     },
     "degradation_b_vs_spec_ratio": {
-      "value": 5.004,
+      "value": 3.026,
       "unit": "×",
       "description": "פי כמה דגם B מתבלה מהר מהמפרט",
       "section": "degradation"
     },
     "degradation_b_vs_a_gap_pct": {
-      "value": 4.446,
+      "value": 3.914,
       "unit": "%",
       "description": "כמה דגם B נמוך מדגם A כרגע (יחסית למפרט)",
       "section": "degradation"
@@ -281,7 +311,7 @@
       "section": "system"
     },
     "cases_to_agent_week": {
-      "value": 2.0,
+      "value": 3.0,
       "unit": "מקרים",
       "description": "מקרים שהגיעו לסוכן החקירה השבוע",
       "section": "system"
@@ -334,122 +364,279 @@
       {
         "date": "2026-07-12",
         "plan_mwh": 474.78,
-        "no_cleaning_mwh": 470.51607661223966,
-        "with_cleaning_mwh": 470.51607661223966
+        "no_cleaning_mwh": 470.46847131451364,
+        "with_cleaning_mwh": 470.46847131451364
       },
       {
         "date": "2026-07-13",
         "plan_mwh": 474.2,
-        "no_cleaning_mwh": 469.6066257386207,
-        "with_cleaning_mwh": 469.6066257386207
+        "no_cleaning_mwh": 469.55689350522624,
+        "with_cleaning_mwh": 469.55689350522624
       },
       {
         "date": "2026-07-14",
         "plan_mwh": 473.6,
-        "no_cleaning_mwh": 468.6782013643759,
-        "with_cleaning_mwh": 477.8495443342771
+        "no_cleaning_mwh": 468.6263497302187,
+        "with_cleaning_mwh": 477.8443772807568
       },
       {
         "date": "2026-07-15",
         "plan_mwh": 472.97,
-        "no_cleaning_mwh": 467.72095681410156,
-        "with_cleaning_mwh": 476.88009972895395
+        "no_cleaning_mwh": 467.66699473148407,
+        "with_cleaning_mwh": 476.87276012544095
       },
       {
         "date": "2026-07-16",
         "plan_mwh": 472.32,
-        "no_cleaning_mwh": 466.74483756616746,
-        "with_cleaning_mwh": 475.8913931226364
+        "no_cleaning_mwh": 466.68877321510877,
+        "with_cleaning_mwh": 475.88188717767247
       },
       {
         "date": "2026-07-17",
         "plan_mwh": 471.64,
-        "no_cleaning_mwh": 465.74001105987935,
-        "with_cleaning_mwh": 474.87339830296236
+        "no_cleaning_mwh": 465.6818541299544,
+        "with_cleaning_mwh": 474.8617327489068
       },
       {
         "date": "2026-07-18",
         "plan_mwh": 470.93,
-        "no_cleaning_mwh": 464.70654081142953,
-        "with_cleaning_mwh": 473.82617878612444
+        "no_cleaning_mwh": 464.6463014069294,
+        "with_cleaning_mwh": 473.8123607700521
       },
       {
         "date": "2026-07-19",
         "plan_mwh": 470.19,
-        "no_cleaning_mwh": 463.6444903370109,
-        "with_cleaning_mwh": 472.74979808831534
+        "no_cleaning_mwh": 463.58217897694175,
+        "with_cleaning_mwh": 472.7338351720167
       },
       {
         "date": "2026-07-20",
         "plan_mwh": 469.42,
-        "no_cleaning_mwh": 462.5539231528157,
-        "with_cleaning_mwh": 471.6443197257273
+        "no_cleaning_mwh": 462.48955077089994,
+        "with_cleaning_mwh": 471.626219885709
       },
       {
         "date": "2026-07-21",
         "plan_mwh": 468.62,
-        "no_cleaning_mwh": 461.4349027750364,
-        "with_cleaning_mwh": 470.509807214553
+        "no_cleaning_mwh": 461.36848071971195,
+        "with_cleaning_mwh": 470.4895788420372
       },
       {
         "date": "2026-07-22",
         "plan_mwh": 467.8,
-        "no_cleaning_mwh": 460.2973323379149,
-        "with_cleaning_mwh": 469.35635734070155
+        "no_cleaning_mwh": 460.2288709088591,
+        "with_cleaning_mwh": 469.33400876388816
       },
       {
         "date": "2026-07-23",
         "plan_mwh": 466.94,
-        "no_cleaning_mwh": 459.1215890641906,
-        "with_cleaning_mwh": 468.16396002357743
+        "no_cleaning_mwh": 459.0511018566699,
+        "with_cleaning_mwh": 468.13950089477845
       },
       {
         "date": "2026-07-24",
         "plan_mwh": 466.06,
-        "no_cleaning_mwh": 457.9274086487995,
-        "with_cleaning_mwh": 466.9527382614517
+        "no_cleaning_mwh": 457.85490669976355,
+        "with_cleaning_mwh": 466.92617764613976
       },
       {
         "date": "2026-07-25",
         "plan_mwh": 465.15,
-        "no_cleaning_mwh": 456.705014989885,
-        "with_cleaning_mwh": 465.7127223008003
+        "no_cleaning_mwh": 456.63051121447575,
+        "with_cleaning_mwh": 465.68407015690144
       },
       {
         "date": "2026-07-26",
         "plan_mwh": 464.21,
-        "no_cleaning_mwh": 455.4544716036397,
-        "with_cleaning_mwh": 464.44397565781577
+        "no_cleaning_mwh": 455.3779793317148,
+        "with_cleaning_mwh": 464.4132423579718
       },
       {
         "date": "2026-07-27",
         "plan_mwh": 463.24,
-        "no_cleaning_mwh": 454.1758420062561,
-        "with_cleaning_mwh": 463.1465618486907
+        "no_cleaning_mwh": 454.09737498238894,
+        "with_cleaning_mwh": 463.1137581802591
       },
       {
         "date": "2026-07-28",
         "plan_mwh": 462.24,
-        "no_cleaning_mwh": 452.8691897139267,
-        "with_cleaning_mwh": 461.82054438961734
+        "no_cleaning_mwh": 452.78876209740645,
+        "with_cleaning_mwh": 461.78568155467156
       },
       {
         "date": "2026-07-29",
         "plan_mwh": 461.21,
-        "no_cleaning_mwh": 451.534578242844,
-        "with_cleaning_mwh": 460.46598679678846
+        "no_cleaning_mwh": 451.4522046076755,
+        "with_cleaning_mwh": 460.4290764121176
       },
       {
         "date": "2026-07-30",
         "plan_mwh": 460.15,
-        "no_cleaning_mwh": 450.1720711092006,
-        "with_cleaning_mwh": 459.08295258639646
+        "no_cleaning_mwh": 450.08776644410455,
+        "with_cleaning_mwh": 459.0440066835052
       },
       {
         "date": "2026-07-31",
         "plan_mwh": 459.06,
-        "no_cleaning_mwh": 448.78173182918886,
-        "with_cleaning_mwh": 457.671505274634
+        "no_cleaning_mwh": 448.6955115376017,
+        "with_cleaning_mwh": 457.6305362997429
+      }
+    ],
+    "cumulative": [
+      {
+        "date": "2026-07-01",
+        "plan_mwh": 479.59,
+        "actual_mwh": 472.57370000000003
+      },
+      {
+        "date": "2026-07-02",
+        "plan_mwh": 958.8299999999999,
+        "actual_mwh": 949.9709
+      },
+      {
+        "date": "2026-07-03",
+        "plan_mwh": 1437.71,
+        "actual_mwh": 1419.747975
+      },
+      {
+        "date": "2026-07-04",
+        "plan_mwh": 1916.2,
+        "actual_mwh": 1891.431225
+      },
+      {
+        "date": "2026-07-05",
+        "plan_mwh": 2394.29,
+        "actual_mwh": 2362.48485
+      },
+      {
+        "date": "2026-07-06",
+        "plan_mwh": 2871.97,
+        "actual_mwh": 2815.2081249999997
+      },
+      {
+        "date": "2026-07-07",
+        "plan_mwh": 3349.21,
+        "actual_mwh": 3281.4422499999996
+      },
+      {
+        "date": "2026-07-08",
+        "plan_mwh": 3826.0,
+        "actual_mwh": 3724.6979499999998
+      },
+      {
+        "date": "2026-07-09",
+        "plan_mwh": 4302.32,
+        "actual_mwh": 4191.9917
+      },
+      {
+        "date": "2026-07-10",
+        "plan_mwh": 4778.16,
+        "actual_mwh": 4645.99255
+      },
+      {
+        "date": "2026-07-11",
+        "plan_mwh": 5253.48,
+        "actual_mwh": 5110.68625
+      },
+      {
+        "date": "2026-07-12",
+        "plan_mwh": 5728.259999999999,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-13",
+        "plan_mwh": 6202.459999999999,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-14",
+        "plan_mwh": 6676.0599999999995,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-15",
+        "plan_mwh": 7149.03,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-16",
+        "plan_mwh": 7621.349999999999,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-17",
+        "plan_mwh": 8092.99,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-18",
+        "plan_mwh": 8563.92,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-19",
+        "plan_mwh": 9034.11,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-20",
+        "plan_mwh": 9503.53,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-21",
+        "plan_mwh": 9972.150000000001,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-22",
+        "plan_mwh": 10439.95,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-23",
+        "plan_mwh": 10906.890000000001,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-24",
+        "plan_mwh": 11372.95,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-25",
+        "plan_mwh": 11838.1,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-26",
+        "plan_mwh": 12302.31,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-27",
+        "plan_mwh": 12765.55,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-28",
+        "plan_mwh": 13227.789999999999,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-29",
+        "plan_mwh": 13688.999999999998,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-30",
+        "plan_mwh": 14149.149999999998,
+        "actual_mwh": null
+      },
+      {
+        "date": "2026-07-31",
+        "plan_mwh": 14608.209999999997,
+        "actual_mwh": null
       }
     ],
     "week_incidents": [
@@ -463,8 +650,21 @@
         "urgency": "planned_visit",
         "status": "closed",
         "closed_at": "2026-07-09 10:00",
-        "loss_ils": 2904.0,
+        "loss_ils": 2891.0,
         "duration_h": 95.0
+      },
+      {
+        "id": "INC-0037",
+        "inverter_id": "INV-16",
+        "detected_at": "2026-07-05 12:00",
+        "detected_by": "agent",
+        "symptom": "gradual_drop",
+        "fault_type": "hardware",
+        "urgency": "next_business_day",
+        "status": "open",
+        "closed_at": null,
+        "loss_ils": 3025.0,
+        "duration_h": null
       },
       {
         "id": "INC-0041",
@@ -504,6 +704,19 @@
         "closed_at": null,
         "loss_ils": 0.0,
         "duration_h": null
+      }
+    ],
+    "escalations": [
+      {
+        "id": "INC-0037",
+        "inverter_id": "INV-16",
+        "urgency": "next_business_day",
+        "detected_at": "2026-07-05 12:00",
+        "fault_type": "hardware",
+        "symptom": "gradual_drop",
+        "days_open": 7,
+        "business_days_open": 5,
+        "loss_ils": 2868
       }
     ],
     "recurring": [
@@ -548,104 +761,100 @@
   },
   "attempts": [
     {
-      "run_id": "weekly_20261201_203708_f502",
-      "duration_s": 41.4,
+      "run_id": "weekly_20261202_142537_dd61",
+      "duration_s": 31.2,
       "tools": [
         "get_weekly_metrics",
-        "get_incident_history",
         "get_lessons",
-        "get_cleaning_history",
-        "get_weather",
+        "get_incident_history",
         "get_inverter_info",
         "get_inverter_info",
-        "get_inverter_info",
-        "get_inverter_info",
-        "search_manual",
-        "search_manual",
-        "search_manual",
-        "get_curtailment_orders"
+        "search_manual"
       ],
       "validation": {
-        "ok": true,
-        "errors": [],
+        "ok": false,
+        "errors": [
+          "faults.points[1]: תאריך שלא מופיע ברשומה שצוטטה: 2027-06-01",
+          "degradation.points[1]: תאריך שלא מופיע ברשומה שצוטטה: 2028-06-01",
+          "אורך: proposed_lessons[0].lesson — 19 מילים (עד 18). נקודה קצרה, לא פסקה"
+        ],
         "checks": {
           "structure": true,
-          "numbers": true,
+          "numbers": false,
+          "length": false,
           "lessons": true
         }
       },
       "raw": {
-        "headline": "האתר מתפקד היטב ורוב הפער מהתכנון אינו בשליטתנו, אבל צריך לטפל עכשיו בקירור של INV-07 לפני גל החום, לתאם ניקוי ולפנות ליצרן בנושא הבלאי של דגם B.",
+        "bottom_line": [
+          "INC-0037 (INV-16) פתוחה {escalated_incident_days_open} בלי טכנאי, הפסד {escalated_incident_loss_ils}, והוסלמה לראש המחלקה: לשלוח טכנאי עכשיו.",
+          "לתאם ניקוי עד {breakeven_date}: ההפסד מאבק עומד להגיע ל-{cleaning_cost_ils}, ואין גשם צפוי ({rain_forecast_mm}).",
+          "דגם B מתבלה פי {degradation_b_vs_spec_ratio} מהמפרט, והוא באחריות: לפתוח בדיקה משותפת מול היצרן."
+        ],
         "sections": [
           {
             "key": "plan",
-            "assessment": "האתר מתפקד היטב. הפער מתחילת החודש הוא {gap_total_pct} ({gap_total_ils}), ו-{gap_uncontrollable_share_pct} ממנו אינו בשליטתנו. הרכיב הגדול ביותר הוא הגבלות הרשת ({gap_curtailment_pct}), ואחריו מזג האוויר ({gap_weather_pct}). בחלק שבשליטתנו, תקלות ({gap_faults_pct}) ואבק ({gap_soiling_pct}) תורמים במידה דומה. קדימה, המנוף העיקרי הוא הניקוי, כי הפסד האבק גדל מדי יום. בלי ניקוי צפוי בסוף החודש פער של {eom_gap_no_cleaning_pct}, ועם ניקוי בימים הקרובים {eom_gap_with_cleaning_pct}. התוספת עד סוף החודש ({cleaning_benefit_ils}) לבדה עדיין נמוכה מעלות הניקוי ({cleaning_cost_ils}). ההצדקה הכלכלית נשענת על כך שהתועלת נמשכת גם אחרי סוף החודש כשלא צפוי גשם.",
-            "recommendations": [
-              "לתאם ניקוי עוד השבוע, עם מועד ביצוע כמפורט ברובריקת הניקיון",
-              "לעדכן את ההנהלה שדחיית הניקוי תקטין את התוספת הצפויה עד סוף החודש",
-              "לעקוב אחר הגבלות הרשת בנפרד מביצועי האתר, כדי שלא יפורשו כתקלה"
+            "summary_line": "האתר {gap_total_pct} מתחת לתכנון; רוב הפער לא בשליטתנו.",
+            "points": [
+              "{gap_uncontrollable_share_pct} מהפער הוא מזג אוויר והגבלות רשת, ולכן אין בו פעולה.",
+              "החלק שבשליטתנו הוא {gap_controllable_pct}: תקלות {gap_faults_pct} ואבק {gap_soiling_pct}.",
+              "ניקוי עכשיו מקטין את הפער לסוף החודש מ-{eom_gap_no_cleaning_pct} ל-{eom_gap_with_cleaning_pct}, תוספת בשווי {cleaning_benefit_ils}."
             ],
             "based_on_metrics": [
               "gap_total_pct",
-              "gap_total_ils",
               "gap_uncontrollable_share_pct",
-              "gap_curtailment_pct",
-              "gap_weather_pct",
+              "gap_controllable_pct",
               "gap_faults_pct",
               "gap_soiling_pct",
               "eom_gap_no_cleaning_pct",
               "eom_gap_with_cleaning_pct",
-              "cleaning_benefit_ils",
-              "cleaning_cost_ils"
+              "cleaning_benefit_ils"
             ]
           },
           {
             "key": "faults",
-            "assessment": "השבוע נפתחו {incidents_opened_week} ונסגרו {incidents_closed_week}, ופתוחות כעת {incidents_open_now}. ההפסד מתקלות הוא {faults_loss_week_ils}. INC-0038 (INV-21) היה נתיכי מחרוזת שרופים, והסוכן צדק. תקלה דומה נרשמה בעבר ב-INV-17 (INC-0014), גם הוא מדגם B. INC-0039 (INV-05) היה ניתוק רשת שחזר לבד. INC-0040 (תקשורת ב-INV-12) עדיין פתוח. ההפסד הרשום עליו הוא אפס, אבל טרם אומת בשטח שהממיר מייצר. הסיכון העיקרי הוא INV-07: {inv07_cooling_incidents_90d} תקלות קירור בהפרש של {inv07_cooling_days_between} ימים (INC-0024, INC-0033), והטכנאים כתבו שהסתימה חוזרת. מדריך היצרן דורש ניקוי מסננים לפחות פעם בחודש בקיץ באזור מאובק, והתחזית מראה גל חום החל מ-2026-07-14. הממיר באחריות. בפעם הראשונה הוחלף מאוורר ובשנייה נוקו מסננים, ולכן לא ודאי שזה ייחשב תקלה חוזרת באותו רכיב. עדיין כדאי לפנות.",
-            "recommendations": [
-              "לנקות לפני 2026-07-14 את המסננים ופתחי האוורור של INV-07 ולבדוק את המאוורר",
-              "לפתוח פנייה בפורטל השירות של SunVert על INV-07, עם היסטוריית INC-0024 ו-INC-0033, ולבקש בדיקת שורש בעיה",
-              "להכניס ניקוי מסננים חודשי בקיץ לתוכנית התחזוקה של ממירי דגם A",
-              "לטפל ב-INC-0040: לוודא במונה או בשטח ש-INV-12 מייצר ולבדוק את כרטיס התקשורת, כמו במקרה INC-0021"
+            "summary_line": "הסלמה: INC-0037 ב-INV-16 ממתינה לטכנאי.",
+            "points": [
+              "הסלמה: INC-0037 (INV-16) פתוחה {escalated_incident_days_open}, {escalated_incident_business_days} ימי עבודה, הפסד {escalated_incident_loss_ils}. נדרש ביקור עכשיו, ולא ביום העבודה הבא.",
+              "INV-07 עם תקלת cooling חוזרת (INC-0024, INC-0033), והטכנאי המליץ לבדוק מול היצרן. אחריות עד 2027-06-01.",
+              "INC-0040 (INV-12, תקשורת) פתוחה לביקור מתוכנן, בלי הפסד ייצור עד כה."
             ],
             "based_on_metrics": [
-              "incidents_opened_week",
-              "incidents_closed_week",
-              "incidents_open_now",
-              "faults_loss_week_ils",
+              "escalations_count",
+              "escalated_incident_id",
+              "escalated_incident_days_open",
+              "escalated_incident_business_days",
+              "escalated_incident_loss_ils",
               "inv07_cooling_incidents_90d",
-              "inv07_cooling_days_between"
+              "inv07_cooling_days_between",
+              "incidents_open_now"
             ]
           },
           {
             "key": "cleaning",
-            "assessment": "מתקרבים לגבול. עברו {days_since_cleaning} ימים מהניקוי ב-{last_cleaning_date}, וה-PR ירד מ-{pr_after_cleaning} ל-{pr_now}. ההפסד המצטבר הוא {soiling_loss_since_cleaning_ils} וגדל בקצב של {soiling_loss_per_day_now_ils}. בעוד {days_to_breakeven} ימים, ב-{breakeven_date}, הוא צפוי לעבור את עלות הניקוי. הגשם הצפוי בשבועיים הקרובים הוא {rain_forecast_mm}, כך שאין ניקוי טבעי באופק. מאז הניקוי הייתה גם סופת אבק ב-{dust_storm_date}. בניקויים הקודמים (CLN-001, CLN-002) ה-PR לפני הניקוי היה נמוך בהרבה מהיום, כלומר כדאי לא לחזור להמתנה כזו.",
-            "recommendations": [
-              "להזמין כבר עכשיו קבלן ניקוי לאתר מלא, לביצוע לא יאוחר מ-{breakeven_date}",
-              "אם הקבלן פנוי מוקדם יותר, לשקול להקדים כדי להגדיל את התוספת עד סוף החודש",
-              "לעדכן את המועד אם תופיע סופת אבק נוספת (להקדים) או תחזית גשם (לבחון דחייה)"
+            "summary_line": "מתקרבים לגבול: ניקוי משתלם בעוד {days_to_breakeven}.",
+            "points": [
+              "ההפסד המצטבר {soiling_loss_since_cleaning_ils} מול עלות ניקוי {cleaning_cost_ils}; הגבול ב-{breakeven_date}.",
+              "אין גשם צפוי ({rain_forecast_mm}), ולכן האבק רק יצטבר. לתאם ניקוי לפני {breakeven_date}.",
+              "סופת האבק ב-{dust_storm_date} האיצה את הלכלוך, וההפסד היומי כעת {soiling_loss_per_day_now_ils}."
             ],
             "based_on_metrics": [
-              "days_since_cleaning",
-              "last_cleaning_date",
-              "pr_after_cleaning",
-              "pr_now",
               "soiling_loss_since_cleaning_ils",
-              "soiling_loss_per_day_now_ils",
+              "cleaning_cost_ils",
               "days_to_breakeven",
               "breakeven_date",
               "rain_forecast_mm",
-              "dust_storm_date"
+              "dust_storm_date",
+              "soiling_loss_per_day_now_ils"
             ]
           },
           {
             "key": "degradation",
-            "assessment": "דגם B מתבלה בקצב מוערך של {degradation_b_estimated_pct_per_year} בשנה מול {degradation_spec_pct_per_year} במפרט, כלומר {degradation_b_vs_spec_ratio}, וכעת הוא נמוך מדגם A ב-{degradation_b_vs_a_gap_pct}. ההערכה מבוססת על {degradation_period_days} ימים בלבד, ולכן היא אינדיקציה חזקה ולא הוכחה. ייתכן שתקלות נתיכים כמו INC-0038 משפיעות על חלק מהפער, וצריך להפריד אותן. הממירים שנבדקו (INV-17, INV-21) באחריות, ולפי מדריך היצרן ירידה מהירה מהמפרט מצדיקה בדיקה משותפת.",
-            "recommendations": [
-              "לפתוח פנייה ל-PowerGrid ולבקש בדיקה משותפת של ביצועי דגם B",
-              "להכין לפנייה את נתוני ההשוואה לדגם A, בניכוי תקלות והגבלות, ואת היסטוריית INC-0014 ו-INC-0038",
-              "לבדוק זרמי מחרוזות בממירי דגם B בביקור הקבוע",
-              "לא להחליף רכיבים פנימיים לפני פתיחת פנייה, ולהשתמש בטכנאי מורשה בלבד כדי לשמור על האחריות"
+            "summary_line": "דגם B מתבלה מהר בהרבה מהמפרט.",
+            "points": [
+              "הבלאי המוערך של דגם B הוא {degradation_b_estimated_pct_per_year} בשנה, מול {degradation_spec_pct_per_year} במפרט.",
+              "מדריך היצרן קובע שירידה מהירה בתקופת האחריות מצדיקה בדיקה משותפת; האחריות עד 2028-06-01 (לדוגמה INV-16).",
+              "לפתוח פנייה ליצרן עם נתוני {degradation_period_days}, ולא לתקן רכיבים פנימיים לפני כן."
             ],
             "based_on_metrics": [
               "degradation_b_estimated_pct_per_year",
@@ -657,16 +866,15 @@
           },
           {
             "key": "system",
-            "assessment": "השבוע טופלו בכללים {cases_closed_by_rules_week} ולסוכן הגיעו {cases_to_agent_week}, ועוד {curtailments_week} של הגבלת רשת סוננו בלי סוכן. הבודק רשם {validator_rejections_week}: ציטוט ניקוי שלא קיים במאגר, ומספר חופשי בטקסט. שתיהן תוקנו בניסיון חוזר. הדיוק המצטבר הוא {agent_accuracy_pct} ({feedback_correct} מתוך {feedback_total}), וזה עדיין לא מספיק כדי לפעול לפי אבחון הסוכן בלי אימות. הטעויות שבהיסטוריה מתרכזות בשני דפוסים: אבק במקום קירור, שמכוסה בלקח L-01, וממירים במקום חיישן קרינה (INC-0030, INC-0041), שעדיין אין לו לקח.",
-            "recommendations": [
-              "לאשר את הלקח המוצע על חיישן הקרינה",
-              "להוסיף ניקוי ובדיקה של חיישני הקרינה לתחזוקה השוטפת",
-              "להמשיך להזין משוב טכנאים בכל סגירת תקלה, כולל תקלות שזוהו בכללים"
+            "summary_line": "הסוכן צודק רק ב-{agent_accuracy_pct}; מוצע לקח חדש.",
+            "points": [
+              "{cases_closed_by_rules_week} מקרים נסגרו בכללים ו-{cases_to_agent_week} הגיעו לסוכן. הבודק דחה {validator_rejections_week} תשובות, ותוקנו.",
+              "הסוכן טעה פעמיים בחיישן קרינה מלוכלך (INC-0030, INC-0041) ואבחן תקלת ממיר. מוצע לקח חדש.",
+              "יש {lessons_active} לקח פעיל (L-01), ו-{lesson_candidates} דפוס מחכה לאישור אדם."
             ],
             "based_on_metrics": [
               "cases_closed_by_rules_week",
               "cases_to_agent_week",
-              "curtailments_week",
               "validator_rejections_week",
               "agent_accuracy_pct",
               "feedback_correct",
@@ -678,8 +886,133 @@
         ],
         "proposed_lessons": [
           {
-            "pattern": "אי-התאמה בין קרינה לייצור (sensor_mismatch) בקבוצת ממירים סמוכים, שנראית כמו תקלת חומרה בממירים",
-            "lesson": "לבדוק קודם את חיישן הקרינה הסמוך (לכלוך או כיסוי אבק) ולהשוות את ייצור הממירים לממירים אחרים מאותו דגם, לפני שחושדים בחומרה או שולחים טכנאי לממירים.",
+            "pattern": "sensor_mismatch: חיישן הקרינה מראה ירידה בלי ירידה אמיתית בממירים",
+            "lesson": "בדרך כלל חיישן קרינה מלוכלך, לא תקלת ממיר. לנקות ולבדוק את החיישן לפני שמחשידים ממירים או שולחים טכנאי לממירים.",
+            "based_on": [
+              "INC-0030",
+              "INC-0041"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "run_id": "weekly_20261202_142608_06b0",
+      "duration_s": 17.2,
+      "tools": [],
+      "validation": {
+        "ok": true,
+        "errors": [],
+        "checks": {
+          "structure": true,
+          "numbers": true,
+          "length": true,
+          "lessons": true
+        }
+      },
+      "raw": {
+        "bottom_line": [
+          "INC-0037 (INV-16) פתוחה {escalated_incident_days_open} בלי טכנאי, הפסד {escalated_incident_loss_ils}, והוסלמה לראש המחלקה: לשלוח טכנאי עכשיו.",
+          "לתאם ניקוי עד {breakeven_date}: ההפסד מאבק עומד להגיע ל-{cleaning_cost_ils}, ואין גשם צפוי ({rain_forecast_mm}).",
+          "דגם B מתבלה פי {degradation_b_vs_spec_ratio} מהמפרט, והוא באחריות: לפתוח בדיקה משותפת מול היצרן."
+        ],
+        "sections": [
+          {
+            "key": "plan",
+            "summary_line": "האתר {gap_total_pct} מתחת לתכנון; רוב הפער לא בשליטתנו.",
+            "points": [
+              "{gap_uncontrollable_share_pct} מהפער הוא מזג אוויר והגבלות רשת, ולכן אין בו פעולה.",
+              "החלק שבשליטתנו הוא {gap_controllable_pct}: תקלות {gap_faults_pct} ואבק {gap_soiling_pct}.",
+              "ניקוי עכשיו מקטין את הפער לסוף החודש מ-{eom_gap_no_cleaning_pct} ל-{eom_gap_with_cleaning_pct}, תוספת בשווי {cleaning_benefit_ils}."
+            ],
+            "based_on_metrics": [
+              "gap_total_pct",
+              "gap_uncontrollable_share_pct",
+              "gap_controllable_pct",
+              "gap_faults_pct",
+              "gap_soiling_pct",
+              "eom_gap_no_cleaning_pct",
+              "eom_gap_with_cleaning_pct",
+              "cleaning_benefit_ils"
+            ]
+          },
+          {
+            "key": "faults",
+            "summary_line": "הסלמה: INC-0037 ב-INV-16 ממתינה לטכנאי.",
+            "points": [
+              "הסלמה: INC-0037 (INV-16) פתוחה {escalated_incident_days_open}, {escalated_incident_business_days} ימי עבודה, הפסד {escalated_incident_loss_ils}. נדרש ביקור עכשיו.",
+              "INV-07 עם תקלת cooling חוזרת (INC-0024, INC-0033), והטכנאי המליץ לבדוק מול היצרן. הממיר עדיין באחריות.",
+              "INC-0040 (INV-12, תקשורת) פתוחה לביקור מתוכנן, בלי הפסד ייצור עד כה."
+            ],
+            "based_on_metrics": [
+              "escalations_count",
+              "escalated_incident_id",
+              "escalated_incident_days_open",
+              "escalated_incident_business_days",
+              "escalated_incident_loss_ils",
+              "inv07_cooling_incidents_90d",
+              "inv07_cooling_days_between",
+              "incidents_open_now"
+            ]
+          },
+          {
+            "key": "cleaning",
+            "summary_line": "מתקרבים לגבול: ניקוי משתלם בעוד {days_to_breakeven}.",
+            "points": [
+              "ההפסד המצטבר {soiling_loss_since_cleaning_ils} מול עלות ניקוי {cleaning_cost_ils}; הגבול ב-{breakeven_date}.",
+              "אין גשם צפוי ({rain_forecast_mm}), ולכן האבק רק יצטבר. לתאם ניקוי לפני {breakeven_date}.",
+              "סופת האבק ב-{dust_storm_date} האיצה את הלכלוך, וההפסד היומי כעת {soiling_loss_per_day_now_ils}."
+            ],
+            "based_on_metrics": [
+              "soiling_loss_since_cleaning_ils",
+              "cleaning_cost_ils",
+              "days_to_breakeven",
+              "breakeven_date",
+              "rain_forecast_mm",
+              "dust_storm_date",
+              "soiling_loss_per_day_now_ils"
+            ]
+          },
+          {
+            "key": "degradation",
+            "summary_line": "דגם B מתבלה מהר בהרבה מהמפרט.",
+            "points": [
+              "הבלאי המוערך של דגם B הוא {degradation_b_estimated_pct_per_year} בשנה, מול {degradation_spec_pct_per_year} במפרט.",
+              "מדריך היצרן קובע שירידה מהירה בתקופת האחריות מצדיקה בדיקה משותפת; ממירי B עדיין באחריות.",
+              "לפתוח פנייה ליצרן עם נתוני {degradation_period_days}, ולא לתקן רכיבים פנימיים לפני כן."
+            ],
+            "based_on_metrics": [
+              "degradation_b_estimated_pct_per_year",
+              "degradation_spec_pct_per_year",
+              "degradation_b_vs_spec_ratio",
+              "degradation_b_vs_a_gap_pct",
+              "degradation_period_days"
+            ]
+          },
+          {
+            "key": "system",
+            "summary_line": "הסוכן צודק רק ב-{agent_accuracy_pct}; מוצע לקח חדש.",
+            "points": [
+              "{cases_closed_by_rules_week} מקרים נסגרו בכללים ו-{cases_to_agent_week} הגיעו לסוכן. הבודק דחה {validator_rejections_week} תשובות, ותוקנו.",
+              "הסוכן טעה פעמיים בחיישן קרינה מלוכלך (INC-0030, INC-0041) ואבחן תקלת ממיר. מוצע לקח חדש.",
+              "יש {lessons_active} לקח פעיל (L-01), ו-{lesson_candidates} דפוס מחכה לאישור אדם."
+            ],
+            "based_on_metrics": [
+              "cases_closed_by_rules_week",
+              "cases_to_agent_week",
+              "validator_rejections_week",
+              "agent_accuracy_pct",
+              "feedback_correct",
+              "feedback_total",
+              "lessons_active",
+              "lesson_candidates"
+            ]
+          }
+        ],
+        "proposed_lessons": [
+          {
+            "pattern": "sensor_mismatch: חיישן הקרינה מראה ירידה בלי ירידה אמיתית בממירים",
+            "lesson": "בדרך כלל חיישן קרינה מלוכלך, לא תקלת ממיר. לנקות ולבדוק את החיישן לפני שמחשידים ממירים.",
             "based_on": [
               "INC-0030",
               "INC-0041"
@@ -690,77 +1023,75 @@
     }
   ],
   "result": {
-    "headline": "האתר מתפקד היטב ורוב הפער מהתכנון אינו בשליטתנו, אבל צריך לטפל עכשיו בקירור של INV-07 לפני גל החום, לתאם ניקוי ולפנות ליצרן בנושא הבלאי של דגם B.",
+    "bottom_line": [
+      "INC-0037 (INV-16) פתוחה {escalated_incident_days_open} בלי טכנאי, הפסד {escalated_incident_loss_ils}, והוסלמה לראש המחלקה: לשלוח טכנאי עכשיו.",
+      "לתאם ניקוי עד {breakeven_date}: ההפסד מאבק עומד להגיע ל-{cleaning_cost_ils}, ואין גשם צפוי ({rain_forecast_mm}).",
+      "דגם B מתבלה פי {degradation_b_vs_spec_ratio} מהמפרט, והוא באחריות: לפתוח בדיקה משותפת מול היצרן."
+    ],
     "sections": [
       {
         "key": "plan",
-        "assessment": "האתר מתפקד היטב. הפער מתחילת החודש הוא {gap_total_pct} ({gap_total_ils}), ו-{gap_uncontrollable_share_pct} ממנו אינו בשליטתנו. הרכיב הגדול ביותר הוא הגבלות הרשת ({gap_curtailment_pct}), ואחריו מזג האוויר ({gap_weather_pct}). בחלק שבשליטתנו, תקלות ({gap_faults_pct}) ואבק ({gap_soiling_pct}) תורמים במידה דומה. קדימה, המנוף העיקרי הוא הניקוי, כי הפסד האבק גדל מדי יום. בלי ניקוי צפוי בסוף החודש פער של {eom_gap_no_cleaning_pct}, ועם ניקוי בימים הקרובים {eom_gap_with_cleaning_pct}. התוספת עד סוף החודש ({cleaning_benefit_ils}) לבדה עדיין נמוכה מעלות הניקוי ({cleaning_cost_ils}). ההצדקה הכלכלית נשענת על כך שהתועלת נמשכת גם אחרי סוף החודש כשלא צפוי גשם.",
-        "recommendations": [
-          "לתאם ניקוי עוד השבוע, עם מועד ביצוע כמפורט ברובריקת הניקיון",
-          "לעדכן את ההנהלה שדחיית הניקוי תקטין את התוספת הצפויה עד סוף החודש",
-          "לעקוב אחר הגבלות הרשת בנפרד מביצועי האתר, כדי שלא יפורשו כתקלה"
+        "summary_line": "האתר {gap_total_pct} מתחת לתכנון; רוב הפער לא בשליטתנו.",
+        "points": [
+          "{gap_uncontrollable_share_pct} מהפער הוא מזג אוויר והגבלות רשת, ולכן אין בו פעולה.",
+          "החלק שבשליטתנו הוא {gap_controllable_pct}: תקלות {gap_faults_pct} ואבק {gap_soiling_pct}.",
+          "ניקוי עכשיו מקטין את הפער לסוף החודש מ-{eom_gap_no_cleaning_pct} ל-{eom_gap_with_cleaning_pct}, תוספת בשווי {cleaning_benefit_ils}."
         ],
         "based_on_metrics": [
           "gap_total_pct",
-          "gap_total_ils",
           "gap_uncontrollable_share_pct",
-          "gap_curtailment_pct",
-          "gap_weather_pct",
+          "gap_controllable_pct",
           "gap_faults_pct",
           "gap_soiling_pct",
           "eom_gap_no_cleaning_pct",
           "eom_gap_with_cleaning_pct",
-          "cleaning_benefit_ils",
-          "cleaning_cost_ils"
+          "cleaning_benefit_ils"
         ]
       },
       {
         "key": "faults",
-        "assessment": "השבוע נפתחו {incidents_opened_week} ונסגרו {incidents_closed_week}, ופתוחות כעת {incidents_open_now}. ההפסד מתקלות הוא {faults_loss_week_ils}. INC-0038 (INV-21) היה נתיכי מחרוזת שרופים, והסוכן צדק. תקלה דומה נרשמה בעבר ב-INV-17 (INC-0014), גם הוא מדגם B. INC-0039 (INV-05) היה ניתוק רשת שחזר לבד. INC-0040 (תקשורת ב-INV-12) עדיין פתוח. ההפסד הרשום עליו הוא אפס, אבל טרם אומת בשטח שהממיר מייצר. הסיכון העיקרי הוא INV-07: {inv07_cooling_incidents_90d} תקלות קירור בהפרש של {inv07_cooling_days_between} ימים (INC-0024, INC-0033), והטכנאים כתבו שהסתימה חוזרת. מדריך היצרן דורש ניקוי מסננים לפחות פעם בחודש בקיץ באזור מאובק, והתחזית מראה גל חום החל מ-2026-07-14. הממיר באחריות. בפעם הראשונה הוחלף מאוורר ובשנייה נוקו מסננים, ולכן לא ודאי שזה ייחשב תקלה חוזרת באותו רכיב. עדיין כדאי לפנות.",
-        "recommendations": [
-          "לנקות לפני 2026-07-14 את המסננים ופתחי האוורור של INV-07 ולבדוק את המאוורר",
-          "לפתוח פנייה בפורטל השירות של SunVert על INV-07, עם היסטוריית INC-0024 ו-INC-0033, ולבקש בדיקת שורש בעיה",
-          "להכניס ניקוי מסננים חודשי בקיץ לתוכנית התחזוקה של ממירי דגם A",
-          "לטפל ב-INC-0040: לוודא במונה או בשטח ש-INV-12 מייצר ולבדוק את כרטיס התקשורת, כמו במקרה INC-0021"
+        "summary_line": "הסלמה: INC-0037 ב-INV-16 ממתינה לטכנאי.",
+        "points": [
+          "הסלמה: INC-0037 (INV-16) פתוחה {escalated_incident_days_open}, {escalated_incident_business_days} ימי עבודה, הפסד {escalated_incident_loss_ils}. נדרש ביקור עכשיו.",
+          "INV-07 עם תקלת cooling חוזרת (INC-0024, INC-0033), והטכנאי המליץ לבדוק מול היצרן. הממיר עדיין באחריות.",
+          "INC-0040 (INV-12, תקשורת) פתוחה לביקור מתוכנן, בלי הפסד ייצור עד כה."
         ],
         "based_on_metrics": [
-          "incidents_opened_week",
-          "incidents_closed_week",
-          "incidents_open_now",
-          "faults_loss_week_ils",
+          "escalations_count",
+          "escalated_incident_id",
+          "escalated_incident_days_open",
+          "escalated_incident_business_days",
+          "escalated_incident_loss_ils",
           "inv07_cooling_incidents_90d",
-          "inv07_cooling_days_between"
+          "inv07_cooling_days_between",
+          "incidents_open_now"
         ]
       },
       {
         "key": "cleaning",
-        "assessment": "מתקרבים לגבול. עברו {days_since_cleaning} ימים מהניקוי ב-{last_cleaning_date}, וה-PR ירד מ-{pr_after_cleaning} ל-{pr_now}. ההפסד המצטבר הוא {soiling_loss_since_cleaning_ils} וגדל בקצב של {soiling_loss_per_day_now_ils}. בעוד {days_to_breakeven} ימים, ב-{breakeven_date}, הוא צפוי לעבור את עלות הניקוי. הגשם הצפוי בשבועיים הקרובים הוא {rain_forecast_mm}, כך שאין ניקוי טבעי באופק. מאז הניקוי הייתה גם סופת אבק ב-{dust_storm_date}. בניקויים הקודמים (CLN-001, CLN-002) ה-PR לפני הניקוי היה נמוך בהרבה מהיום, כלומר כדאי לא לחזור להמתנה כזו.",
-        "recommendations": [
-          "להזמין כבר עכשיו קבלן ניקוי לאתר מלא, לביצוע לא יאוחר מ-{breakeven_date}",
-          "אם הקבלן פנוי מוקדם יותר, לשקול להקדים כדי להגדיל את התוספת עד סוף החודש",
-          "לעדכן את המועד אם תופיע סופת אבק נוספת (להקדים) או תחזית גשם (לבחון דחייה)"
+        "summary_line": "מתקרבים לגבול: ניקוי משתלם בעוד {days_to_breakeven}.",
+        "points": [
+          "ההפסד המצטבר {soiling_loss_since_cleaning_ils} מול עלות ניקוי {cleaning_cost_ils}; הגבול ב-{breakeven_date}.",
+          "אין גשם צפוי ({rain_forecast_mm}), ולכן האבק רק יצטבר. לתאם ניקוי לפני {breakeven_date}.",
+          "סופת האבק ב-{dust_storm_date} האיצה את הלכלוך, וההפסד היומי כעת {soiling_loss_per_day_now_ils}."
         ],
         "based_on_metrics": [
-          "days_since_cleaning",
-          "last_cleaning_date",
-          "pr_after_cleaning",
-          "pr_now",
           "soiling_loss_since_cleaning_ils",
-          "soiling_loss_per_day_now_ils",
+          "cleaning_cost_ils",
           "days_to_breakeven",
           "breakeven_date",
           "rain_forecast_mm",
-          "dust_storm_date"
+          "dust_storm_date",
+          "soiling_loss_per_day_now_ils"
         ]
       },
       {
         "key": "degradation",
-        "assessment": "דגם B מתבלה בקצב מוערך של {degradation_b_estimated_pct_per_year} בשנה מול {degradation_spec_pct_per_year} במפרט, כלומר {degradation_b_vs_spec_ratio}, וכעת הוא נמוך מדגם A ב-{degradation_b_vs_a_gap_pct}. ההערכה מבוססת על {degradation_period_days} ימים בלבד, ולכן היא אינדיקציה חזקה ולא הוכחה. ייתכן שתקלות נתיכים כמו INC-0038 משפיעות על חלק מהפער, וצריך להפריד אותן. הממירים שנבדקו (INV-17, INV-21) באחריות, ולפי מדריך היצרן ירידה מהירה מהמפרט מצדיקה בדיקה משותפת.",
-        "recommendations": [
-          "לפתוח פנייה ל-PowerGrid ולבקש בדיקה משותפת של ביצועי דגם B",
-          "להכין לפנייה את נתוני ההשוואה לדגם A, בניכוי תקלות והגבלות, ואת היסטוריית INC-0014 ו-INC-0038",
-          "לבדוק זרמי מחרוזות בממירי דגם B בביקור הקבוע",
-          "לא להחליף רכיבים פנימיים לפני פתיחת פנייה, ולהשתמש בטכנאי מורשה בלבד כדי לשמור על האחריות"
+        "summary_line": "דגם B מתבלה מהר בהרבה מהמפרט.",
+        "points": [
+          "הבלאי המוערך של דגם B הוא {degradation_b_estimated_pct_per_year} בשנה, מול {degradation_spec_pct_per_year} במפרט.",
+          "מדריך היצרן קובע שירידה מהירה בתקופת האחריות מצדיקה בדיקה משותפת; ממירי B עדיין באחריות.",
+          "לפתוח פנייה ליצרן עם נתוני {degradation_period_days}, ולא לתקן רכיבים פנימיים לפני כן."
         ],
         "based_on_metrics": [
           "degradation_b_estimated_pct_per_year",
@@ -772,16 +1103,15 @@
       },
       {
         "key": "system",
-        "assessment": "השבוע טופלו בכללים {cases_closed_by_rules_week} ולסוכן הגיעו {cases_to_agent_week}, ועוד {curtailments_week} של הגבלת רשת סוננו בלי סוכן. הבודק רשם {validator_rejections_week}: ציטוט ניקוי שלא קיים במאגר, ומספר חופשי בטקסט. שתיהן תוקנו בניסיון חוזר. הדיוק המצטבר הוא {agent_accuracy_pct} ({feedback_correct} מתוך {feedback_total}), וזה עדיין לא מספיק כדי לפעול לפי אבחון הסוכן בלי אימות. הטעויות שבהיסטוריה מתרכזות בשני דפוסים: אבק במקום קירור, שמכוסה בלקח L-01, וממירים במקום חיישן קרינה (INC-0030, INC-0041), שעדיין אין לו לקח.",
-        "recommendations": [
-          "לאשר את הלקח המוצע על חיישן הקרינה",
-          "להוסיף ניקוי ובדיקה של חיישני הקרינה לתחזוקה השוטפת",
-          "להמשיך להזין משוב טכנאים בכל סגירת תקלה, כולל תקלות שזוהו בכללים"
+        "summary_line": "הסוכן צודק רק ב-{agent_accuracy_pct}; מוצע לקח חדש.",
+        "points": [
+          "{cases_closed_by_rules_week} מקרים נסגרו בכללים ו-{cases_to_agent_week} הגיעו לסוכן. הבודק דחה {validator_rejections_week} תשובות, ותוקנו.",
+          "הסוכן טעה פעמיים בחיישן קרינה מלוכלך (INC-0030, INC-0041) ואבחן תקלת ממיר. מוצע לקח חדש.",
+          "יש {lessons_active} לקח פעיל (L-01), ו-{lesson_candidates} דפוס מחכה לאישור אדם."
         ],
         "based_on_metrics": [
           "cases_closed_by_rules_week",
           "cases_to_agent_week",
-          "curtailments_week",
           "validator_rejections_week",
           "agent_accuracy_pct",
           "feedback_correct",
@@ -793,8 +1123,8 @@
     ],
     "proposed_lessons": [
       {
-        "pattern": "אי-התאמה בין קרינה לייצור (sensor_mismatch) בקבוצת ממירים סמוכים, שנראית כמו תקלת חומרה בממירים",
-        "lesson": "לבדוק קודם את חיישן הקרינה הסמוך (לכלוך או כיסוי אבק) ולהשוות את ייצור הממירים לממירים אחרים מאותו דגם, לפני שחושדים בחומרה או שולחים טכנאי לממירים.",
+        "pattern": "sensor_mismatch: חיישן הקרינה מראה ירידה בלי ירידה אמיתית בממירים",
+        "lesson": "בדרך כלל חיישן קרינה מלוכלך, לא תקלת ממיר. לנקות ולבדוק את החיישן לפני שמחשידים ממירים.",
         "based_on": [
           "INC-0030",
           "INC-0041"
@@ -803,77 +1133,75 @@
     ]
   },
   "rendered": {
-    "headline": "האתר מתפקד היטב ורוב הפער מהתכנון אינו בשליטתנו, אבל צריך לטפל עכשיו בקירור של INV-07 לפני גל החום, לתאם ניקוי ולפנות ליצרן בנושא הבלאי של דגם B.",
+    "bottom_line": [
+      "INC-0037 (INV-16) פתוחה 7 ימים בלי טכנאי, הפסד 2,868 ₪, והוסלמה לראש המחלקה: לשלוח טכנאי עכשיו.",
+      "לתאם ניקוי עד 2026-07-21: ההפסד מאבק עומד להגיע ל-35,000 ₪, ואין גשם צפוי (0 מ\"מ).",
+      "דגם B מתבלה פי 3.0 מהמפרט, והוא באחריות: לפתוח בדיקה משותפת מול היצרן."
+    ],
     "sections": [
       {
         "key": "plan",
-        "assessment": "האתר מתפקד היטב. הפער מתחילת החודש הוא 2.4% (22,793 ₪), ו-69.8% ממנו אינו בשליטתנו. הרכיב הגדול ביותר הוא הגבלות הרשת (1.1%), ואחריו מזג האוויר (0.5%). בחלק שבשליטתנו, תקלות (0.4%) ואבק (0.4%) תורמים במידה דומה. קדימה, המנוף העיקרי הוא הניקוי, כי הפסד האבק גדל מדי יום. בלי ניקוי צפוי בסוף החודש פער של 1.9%, ועם ניקוי בימים הקרובים 0.8%. התוספת עד סוף החודש (29,300 ₪) לבדה עדיין נמוכה מעלות הניקוי (35,000 ₪). ההצדקה הכלכלית נשענת על כך שהתועלת נמשכת גם אחרי סוף החודש כשלא צפוי גשם.",
-        "recommendations": [
-          "לתאם ניקוי עוד השבוע, עם מועד ביצוע כמפורט ברובריקת הניקיון",
-          "לעדכן את ההנהלה שדחיית הניקוי תקטין את התוספת הצפויה עד סוף החודש",
-          "לעקוב אחר הגבלות הרשת בנפרד מביצועי האתר, כדי שלא יפורשו כתקלה"
+        "summary_line": "האתר 2.7% מתחת לתכנון; רוב הפער לא בשליטתנו.",
+        "points": [
+          "61.9% מהפער הוא מזג אוויר והגבלות רשת, ולכן אין בו פעולה.",
+          "החלק שבשליטתנו הוא 1.0%: תקלות 0.7% ואבק 0.4%.",
+          "ניקוי עכשיו מקטין את הפער לסוף החודש מ-2.0% ל-0.9%, תוספת בשווי 29,449 ₪."
         ],
         "based_on_metrics": [
           "gap_total_pct",
-          "gap_total_ils",
           "gap_uncontrollable_share_pct",
-          "gap_curtailment_pct",
-          "gap_weather_pct",
+          "gap_controllable_pct",
           "gap_faults_pct",
           "gap_soiling_pct",
           "eom_gap_no_cleaning_pct",
           "eom_gap_with_cleaning_pct",
-          "cleaning_benefit_ils",
-          "cleaning_cost_ils"
+          "cleaning_benefit_ils"
         ]
       },
       {
         "key": "faults",
-        "assessment": "השבוע נפתחו 4 תקלות ונסגרו 3 תקלות, ופתוחות כעת 1 תקלות. ההפסד מתקלות הוא 3,578 ₪. INC-0038 (INV-21) היה נתיכי מחרוזת שרופים, והסוכן צדק. תקלה דומה נרשמה בעבר ב-INV-17 (INC-0014), גם הוא מדגם B. INC-0039 (INV-05) היה ניתוק רשת שחזר לבד. INC-0040 (תקשורת ב-INV-12) עדיין פתוח. ההפסד הרשום עליו הוא אפס, אבל טרם אומת בשטח שהממיר מייצר. הסיכון העיקרי הוא INV-07: 2 תקלות תקלות קירור בהפרש של 35 ימים ימים (INC-0024, INC-0033), והטכנאים כתבו שהסתימה חוזרת. מדריך היצרן דורש ניקוי מסננים לפחות פעם בחודש בקיץ באזור מאובק, והתחזית מראה גל חום החל מ-2026-07-14. הממיר באחריות. בפעם הראשונה הוחלף מאוורר ובשנייה נוקו מסננים, ולכן לא ודאי שזה ייחשב תקלה חוזרת באותו רכיב. עדיין כדאי לפנות.",
-        "recommendations": [
-          "לנקות לפני 2026-07-14 את המסננים ופתחי האוורור של INV-07 ולבדוק את המאוורר",
-          "לפתוח פנייה בפורטל השירות של SunVert על INV-07, עם היסטוריית INC-0024 ו-INC-0033, ולבקש בדיקת שורש בעיה",
-          "להכניס ניקוי מסננים חודשי בקיץ לתוכנית התחזוקה של ממירי דגם A",
-          "לטפל ב-INC-0040: לוודא במונה או בשטח ש-INV-12 מייצר ולבדוק את כרטיס התקשורת, כמו במקרה INC-0021"
+        "summary_line": "הסלמה: INC-0037 ב-INV-16 ממתינה לטכנאי.",
+        "points": [
+          "הסלמה: INC-0037 (INV-16) פתוחה 7 ימים, 5 ימים ימי עבודה, הפסד 2,868 ₪. נדרש ביקור עכשיו.",
+          "INV-07 עם תקלת cooling חוזרת (INC-0024, INC-0033), והטכנאי המליץ לבדוק מול היצרן. הממיר עדיין באחריות.",
+          "INC-0040 (INV-12, תקשורת) פתוחה לביקור מתוכנן, בלי הפסד ייצור עד כה."
         ],
         "based_on_metrics": [
-          "incidents_opened_week",
-          "incidents_closed_week",
-          "incidents_open_now",
-          "faults_loss_week_ils",
+          "escalations_count",
+          "escalated_incident_id",
+          "escalated_incident_days_open",
+          "escalated_incident_business_days",
+          "escalated_incident_loss_ils",
           "inv07_cooling_incidents_90d",
-          "inv07_cooling_days_between"
+          "inv07_cooling_days_between",
+          "incidents_open_now"
         ]
       },
       {
         "key": "cleaning",
-        "assessment": "מתקרבים לגבול. עברו 27 ימים ימים מהניקוי ב-2026-06-14, וה-PR ירד מ-98.2% ל-96.5%. ההפסד המצטבר הוא 18,478 ₪ וגדל בקצב של 1,476 ₪ ליום. בעוד 10 ימים ימים, ב-2026-07-21, הוא צפוי לעבור את עלות הניקוי. הגשם הצפוי בשבועיים הקרובים הוא 0 מ\"מ, כך שאין ניקוי טבעי באופק. מאז הניקוי הייתה גם סופת אבק ב-2026-06-28. בניקויים הקודמים (CLN-001, CLN-002) ה-PR לפני הניקוי היה נמוך בהרבה מהיום, כלומר כדאי לא לחזור להמתנה כזו.",
-        "recommendations": [
-          "להזמין כבר עכשיו קבלן ניקוי לאתר מלא, לביצוע לא יאוחר מ-2026-07-21",
-          "אם הקבלן פנוי מוקדם יותר, לשקול להקדים כדי להגדיל את התוספת עד סוף החודש",
-          "לעדכן את המועד אם תופיע סופת אבק נוספת (להקדים) או תחזית גשם (לבחון דחייה)"
+        "summary_line": "מתקרבים לגבול: ניקוי משתלם בעוד 10 ימים.",
+        "points": [
+          "ההפסד המצטבר 18,536 ₪ מול עלות ניקוי 35,000 ₪; הגבול ב-2026-07-21.",
+          "אין גשם צפוי (0 מ\"מ), ולכן האבק רק יצטבר. לתאם ניקוי לפני 2026-07-21.",
+          "סופת האבק ב-2026-06-28 האיצה את הלכלוך, וההפסד היומי כעת 1,483 ₪ ליום."
         ],
         "based_on_metrics": [
-          "days_since_cleaning",
-          "last_cleaning_date",
-          "pr_after_cleaning",
-          "pr_now",
           "soiling_loss_since_cleaning_ils",
-          "soiling_loss_per_day_now_ils",
+          "cleaning_cost_ils",
           "days_to_breakeven",
           "breakeven_date",
           "rain_forecast_mm",
-          "dust_storm_date"
+          "dust_storm_date",
+          "soiling_loss_per_day_now_ils"
         ]
       },
       {
         "key": "degradation",
-        "assessment": "דגם B מתבלה בקצב מוערך של 2.5% בשנה מול 0.5% במפרט, כלומר פי 5.0, וכעת הוא נמוך מדגם A ב-4.4%. ההערכה מבוססת על 91 ימים ימים בלבד, ולכן היא אינדיקציה חזקה ולא הוכחה. ייתכן שתקלות נתיכים כמו INC-0038 משפיעות על חלק מהפער, וצריך להפריד אותן. הממירים שנבדקו (INV-17, INV-21) באחריות, ולפי מדריך היצרן ירידה מהירה מהמפרט מצדיקה בדיקה משותפת.",
-        "recommendations": [
-          "לפתוח פנייה ל-PowerGrid ולבקש בדיקה משותפת של ביצועי דגם B",
-          "להכין לפנייה את נתוני ההשוואה לדגם A, בניכוי תקלות והגבלות, ואת היסטוריית INC-0014 ו-INC-0038",
-          "לבדוק זרמי מחרוזות בממירי דגם B בביקור הקבוע",
-          "לא להחליף רכיבים פנימיים לפני פתיחת פנייה, ולהשתמש בטכנאי מורשה בלבד כדי לשמור על האחריות"
+        "summary_line": "דגם B מתבלה מהר בהרבה מהמפרט.",
+        "points": [
+          "הבלאי המוערך של דגם B הוא 1.5% בשנה, מול 0.5% במפרט.",
+          "מדריך היצרן קובע שירידה מהירה בתקופת האחריות מצדיקה בדיקה משותפת; ממירי B עדיין באחריות.",
+          "לפתוח פנייה ליצרן עם נתוני 91 ימים, ולא לתקן רכיבים פנימיים לפני כן."
         ],
         "based_on_metrics": [
           "degradation_b_estimated_pct_per_year",
@@ -885,16 +1213,15 @@
       },
       {
         "key": "system",
-        "assessment": "השבוע טופלו בכללים 2 מקרים ולסוכן הגיעו 2 מקרים, ועוד 3 הוראות של הגבלת רשת סוננו בלי סוכן. הבודק רשם 2 דחיות: ציטוט ניקוי שלא קיים במאגר, ומספר חופשי בטקסט. שתיהן תוקנו בניסיון חוזר. הדיוק המצטבר הוא 60.0% (6 חקירות מתוך 10 חקירות), וזה עדיין לא מספיק כדי לפעול לפי אבחון הסוכן בלי אימות. הטעויות שבהיסטוריה מתרכזות בשני דפוסים: אבק במקום קירור, שמכוסה בלקח L-01, וממירים במקום חיישן קרינה (INC-0030, INC-0041), שעדיין אין לו לקח.",
-        "recommendations": [
-          "לאשר את הלקח המוצע על חיישן הקרינה",
-          "להוסיף ניקוי ובדיקה של חיישני הקרינה לתחזוקה השוטפת",
-          "להמשיך להזין משוב טכנאים בכל סגירת תקלה, כולל תקלות שזוהו בכללים"
+        "summary_line": "הסוכן צודק רק ב-60.0%; מוצע לקח חדש.",
+        "points": [
+          "2 מקרים נסגרו בכללים ו-3 מקרים הגיעו לסוכן. הבודק דחה 2 דחיות תשובות, ותוקנו.",
+          "הסוכן טעה פעמיים בחיישן קרינה מלוכלך (INC-0030, INC-0041) ואבחן תקלת ממיר. מוצע לקח חדש.",
+          "יש 1 לקחים לקח פעיל (L-01), ו-1 דפוסים דפוס מחכה לאישור אדם."
         ],
         "based_on_metrics": [
           "cases_closed_by_rules_week",
           "cases_to_agent_week",
-          "curtailments_week",
           "validator_rejections_week",
           "agent_accuracy_pct",
           "feedback_correct",
@@ -906,8 +1233,8 @@
     ],
     "proposed_lessons": [
       {
-        "pattern": "אי-התאמה בין קרינה לייצור (sensor_mismatch) בקבוצת ממירים סמוכים, שנראית כמו תקלת חומרה בממירים",
-        "lesson": "לבדוק קודם את חיישן הקרינה הסמוך (לכלוך או כיסוי אבק) ולהשוות את ייצור הממירים לממירים אחרים מאותו דגם, לפני שחושדים בחומרה או שולחים טכנאי לממירים.",
+        "pattern": "sensor_mismatch: חיישן הקרינה מראה ירידה בלי ירידה אמיתית בממירים",
+        "lesson": "בדרך כלל חיישן קרינה מלוכלך, לא תקלת ממיר. לנקות ולבדוק את החיישן לפני שמחשידים ממירים.",
         "based_on": [
           "INC-0030",
           "INC-0041"
@@ -916,7 +1243,8 @@
     ]
   },
   "events": [
-    "events_1.jsonl"
+    "events_1.jsonl",
+    "events_2.jsonl"
   ],
-  "source_run": "weekly_20261201_203708_f502.result.json"
+  "source_run": "weekly_20261202_142537_dd61.result.json"
 }

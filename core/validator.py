@@ -22,7 +22,8 @@ from dataclasses import dataclass, field
 
 from pydantic import ValidationError
 
-from agents.schemas import BRIEF_MAX, BRIEF_MIN, InvestigationResult, WeeklyReport
+from agents.schemas import (BOTTOM_LINE_POINTS, BRIEF_MAX, BRIEF_MIN, MAX_POINT_WORDS, MAX_SUMMARY_WORDS,
+                            SECTION_POINTS, InvestigationResult, WeeklyReport)
 from core import metrics as metrics_mod
 from core import urgency
 
@@ -135,6 +136,11 @@ def _texts(r: InvestigationResult) -> list[tuple[str, str]]:
     return items
 
 
+def _words(text: str) -> int:
+    """Word count; a {metric_key} placeholder counts as one word."""
+    return len(PLACEHOLDER.sub("X", text).split())
+
+
 def _pydantic_errors(e: ValidationError) -> list[str]:
     return [f"מבנה: {'.'.join(str(p) for p in err['loc'])} — {err['msg']}" for err in e.errors()[:10]]
 
@@ -233,10 +239,10 @@ def validate_weekly(conn, raw: dict | None, *, metrics: dict) -> tuple[Validatio
         "UNION SELECT date FROM cleaning_events UNION SELECT date FROM weather_daily "
         "UNION SELECT start_ts FROM curtailment_orders")}
     model_names = [row[0] for row in conn.execute("SELECT DISTINCT model_name FROM inverters")]
-    texts = [("headline", r.headline)]
+    texts = [(f"bottom_line[{i}]", t) for i, t in enumerate(r.bottom_line)]
     for s in r.sections:
-        texts += [(f"{s.key}.assessment", s.assessment)] + [(f"{s.key}.recommendations[{i}]", t)
-                                                            for i, t in enumerate(s.recommendations)]
+        texts += [(f"{s.key}.summary_line", s.summary_line)] + [(f"{s.key}.points[{i}]", t)
+                                                                for i, t in enumerate(s.points)]
         errors += [f"{s.key}.based_on_metrics: מדד לא קיים {k}" for k in s.based_on_metrics if k not in metrics]
     for i, pl in enumerate(r.proposed_lessons):
         texts += [(f"proposed_lessons[{i}].pattern", pl.pattern), (f"proposed_lessons[{i}].lesson", pl.lesson)]
@@ -245,6 +251,22 @@ def validate_weekly(conn, raw: dict | None, *, metrics: dict) -> tuple[Validatio
         n_err += [f"{name}: {p}" for p in _free_numbers(text, set(metrics), known_dates, set(), model_names)]
     checks["numbers"] = not n_err
     errors += n_err
+
+    # length: the report must stay compact (developer, 2.12)
+    len_err = []
+    if len(r.bottom_line) != BOTTOM_LINE_POINTS:
+        len_err.append(f"אורך: השורה התחתונה צריכה {BOTTOM_LINE_POINTS} נקודות, התקבלו {len(r.bottom_line)}")
+    lo, hi = SECTION_POINTS
+    for s in r.sections:
+        if not lo <= len(s.points) <= hi:
+            len_err.append(f"אורך: ברובריקה {s.key} {len(s.points)} נקודות — נדרשות {lo} עד {hi}")
+        if _words(s.summary_line) > MAX_SUMMARY_WORDS:
+            len_err.append(f"אורך: שורת הסיכום של {s.key} ארוכה מדי ({_words(s.summary_line)} מילים, עד {MAX_SUMMARY_WORDS})")
+    for name, text in texts:
+        if ".summary_line" not in name and _words(text) > MAX_POINT_WORDS:
+            len_err.append(f"אורך: {name} — {_words(text)} מילים (עד {MAX_POINT_WORDS}). נקודה קצרה, לא פסקה")
+    checks["length"] = not len_err
+    errors += len_err
 
     l_err = []
     for i, pl in enumerate(r.proposed_lessons):
@@ -284,8 +306,12 @@ def substitute(text: str, metrics: dict) -> str:
             stripped = re.sub(r"\s*" + re.escape(pre.group(1)) + r"\s*$", "", before)
             if stripped != before:
                 before = stripped + (" " if stripped and not stripped.endswith((" ", "(", "-")) else "")
+        phrase = val.split(" ", 1)[1] if " " in val and val[0].isdigit() else None
+        whole = re.match(r"\s*" + re.escape(phrase) + r"(?![\w%])", text[end:]) if phrase else None
         suf = _SUFFIX.search(val)
-        if suf:
+        if whole:                                   # multi-word unit repeated: "{x} ימי עבודה"
+            end += whole.end()
+        elif suf:
             dup = re.match(r"\s*" + re.escape(suf.group(1)) + r"(?![\w%])", text[end:])
             if dup:
                 end += dup.end()
@@ -299,9 +325,18 @@ URGENCY_CODE = re.compile(r"[`'\"]?(?<![A-Za-z_])(now|next_business_day|planned_
 URGENCY_HE = {"now": "עכשיו", "next_business_day": "יום העבודה הבא", "planned_visit": "ביקור מתוכנן"}
 
 
+CODE_HE = {"sensor_mismatch": "אי-התאמה לחיישן", "hot_hours_drop": "ירידה בשעות החמות",
+           "gradual_drop": "ירידה הדרגתית", "zero_output": "ייצור 0", "partial_drop": "ירידה חלקית",
+           "insulation": "בידוד", "cooling": "קירור", "soiling": "אבק", "hardware": "חומרה", "comms": "תקשורת",
+           "overtemp": "התחממות", "sensor": "חיישן", "grid": "רשת"}
+CODE_RE = re.compile(r"(?<![A-Za-z_])(" + "|".join(sorted(CODE_HE, key=len, reverse=True)) + r")(?![A-Za-z_])")
+
+
 def hebrew_urgency(text: str) -> str:
-    """User-facing text always names urgency levels in Hebrew, even if the agent wrote the code."""
-    return URGENCY_CODE.sub(lambda m: URGENCY_HE[m.group(1)], text)
+    """User-facing text always names urgency levels and fault/symptom codes in Hebrew, even if the agent
+    wrote the code ('now', 'cooling', 'sensor_mismatch')."""
+    text = URGENCY_CODE.sub(lambda m: URGENCY_HE[m.group(1)], text)
+    return CODE_RE.sub(lambda m: CODE_HE[m.group(1)], text)
 
 
 def render(obj, metrics: dict):

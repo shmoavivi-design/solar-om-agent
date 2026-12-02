@@ -47,10 +47,17 @@ class InvestigationResult(_Strict):
     technician_brief: list[BriefItem] = Field(description="3-5 items: what to bring and what to check first, where.")
 
 
+# Compact weekly report (developer, 2.12): short points, no paragraphs. Lengths are checked by the validator.
+BOTTOM_LINE_POINTS = 3
+SECTION_POINTS = (2, 3)
+MAX_POINT_WORDS = 18          # "about 15 words" + a small tolerance; {metric_key} counts as one word
+MAX_SUMMARY_WORDS = 14
+
+
 class Section(_Strict):
     key: Literal["plan", "faults", "cleaning", "degradation", "system"]
-    assessment: str
-    recommendations: list[str]
+    summary_line: str = Field(description="One short line shown on the collapsed section.")
+    points: list[str] = Field(description="2-3 short points, ~15 words each. No paragraphs.")
     based_on_metrics: list[str]
 
 
@@ -61,6 +68,6 @@ class ProposedLesson(_Strict):
 
 
 class WeeklyReport(_Strict):
-    headline: str
+    bottom_line: list[str] = Field(description="Exactly 3 short points: the most important things this week.")
     sections: list[Section] = Field(min_length=5, max_length=5)
     proposed_lessons: list[ProposedLesson]

@@ -134,6 +134,8 @@ def params_rows() -> list[tuple]:
         ("min_deviation_minutes", config.MIN_DEVIATION_MINUTES, "משך מינימלי לחריגה", 1),
         ("min_irradiance_wm2", config.MIN_IRRADIANCE_WM2, "קרינה מינימלית לבדיקה", 1),
         ("watchlist_agent_trigger_ils", config.WATCHLIST_AGENT_TRIGGER_ILS, "סף הפסד מצטבר להפעלת חקירה", 1),
+        ("escalation_nbd_business_days", config.ESCALATION_NBD_BUSINESS_DAYS,
+         "הסלמה: 'יום העבודה הבא' פתוח יותר מ-N ימי עבודה; 'עכשיו' — לא טופל עד סוף היום", 1),
         ("degradation_spec_pct_per_year", 0.5, "בלאי צפוי לפי מפרט", 1),
         ("plan_soiling_allowance", PLAN_SOILING_ALLOWANCE, "הפסד אבק שהתכנון מניח", 1),
     ]
@@ -205,7 +207,8 @@ def build(path=config.BASELINE_DB) -> None:
         conn.executemany("INSERT INTO params VALUES (?,?,?,?)", params_rows())
 
         # Loss for week incidents that have readings, computed from data (not hand-written).
-        for inc_id, inv, start, end in [("INC-0038", "INV-21", "2026-07-03 08:00", "2026-07-09 10:00"),
+        for inc_id, inv, start, end in [("INC-0037", "INV-16", "2026-07-05 08:00", config.WEEKLY_REPORT_DATE),
+                                        ("INC-0038", "INV-21", "2026-07-03 08:00", "2026-07-09 10:00"),
                                         ("INC-0039", "INV-05", "2026-07-09 11:30", "2026-07-09 13:00")]:
             conn.execute("UPDATE incidents SET loss_ils = ? WHERE id = ?",
                          (round(peer_loss_ils(df, inv, start, end)), inc_id))

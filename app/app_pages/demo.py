@@ -78,7 +78,7 @@ if weekly:
     elif ss.agent:
         agent_panel.render_done(ss.agent)
     if ss.agent and ss.agent.get("rendered"):
-        weekly_view.render(ss.agent)
+        weekly_view.render(ss.agent, ss.now)
     elif not ss.run_agent:
         st.caption("הקוד מחשב את כל המדדים; הסוכן השבועי מפרש אותם. לחץ \"הפק דוח שבועי\" בסרגל.")
     st.divider()

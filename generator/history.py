@@ -64,6 +64,11 @@ INCIDENTS = [
          technician_notes="מחבר DC שרוף במחרוזת 3, כנראה חדירת אבק אחרי הסופה. הוחלף.",
          root_cause_actual="מחבר DC פגום", loss_ils=330),
     # ---- week of the weekly report: 5–11.7 ----
+    # Opened Sunday 5.7 at "next business day", investigated, but nobody approved a dispatch: still open on
+    # 12.7 while INV-16 keeps losing → the weekly report escalates it (SPEC §7.5א, scenario 4).
+    dict(id="INC-0037", inverter_id="INV-16", detected_at="2026-07-05 12:00", detected_by="agent",
+         symptom="gradual_drop", fault_type="hardware", urgency="next_business_day", status="open",
+         technician_notes=None, root_cause_actual=None, loss_ils=None),
     dict(id="INC-0038", inverter_id="INV-21", detected_at="2026-07-05 11:00", detected_by="agent",
          symptom="gradual_drop", fault_type="hardware", urgency="planned_visit", status="closed",
          dispatched_at="2026-07-09 08:00", closed_at="2026-07-09 10:00",
@@ -93,6 +98,8 @@ HISTORICAL_FAULTS = [
     dict(inverter="INV-07", start="2026-06-19 00:00", end="2026-06-23 12:00", kind="derate", pct=0.10, thr_c=55),
     dict(inverter="INV-02", start="2026-06-28 12:00", end="2026-07-01 11:00", kind="drop", pct=0.07),
     dict(inverter="INV-21", start="2026-07-03 08:00", end="2026-07-09 10:00", kind="drop", pct=0.13),
+    # INC-0037: string fuse on INV-16, never fixed during the week (repaired 13.7 early, before the live scenarios)
+    dict(inverter="INV-16", start="2026-07-05 08:00", end="2026-07-13 06:00", kind="drop", pct=0.12),
     dict(inverter="INV-05", start="2026-07-09 11:30", end="2026-07-09 13:00", kind="zero", error_code="E-012"),
 ]
 
@@ -142,6 +149,10 @@ AUDIT_HISTORY = [
     _a("2026-07-05 14:16", "investigator", "run_completed", "INC-0038", duration_ms=41200, fault_type="hardware"),
     _a("2026-07-05 14:16", "validator", "passed", "INC-0038"),
     _a("2026-07-05 15:02", "human", "approved_dispatch", "INC-0038", urgency="planned_visit"),
+    _a("2026-07-05 12:00", "watchlist", "trigger_agent", "INC-0037", inverter="INV-16", cumulative_loss_ils=505),
+    _a("2026-07-05 12:01", "investigator", "run_completed", "INC-0037", duration_ms=38900, fault_type="hardware",
+       recommended_urgency="next_business_day"),
+    _a("2026-07-05 12:01", "validator", "passed", "INC-0037"),
     _a("2026-07-06 12:00", "filter", "site_wide", None, deviating=22, irradiance="normal"),
     _a("2026-07-06 12:00", "rules", "R2_curtailment", None, order="CUR-005", agent_invoked=False),
     _a("2026-07-08 12:00", "scanner", "anomaly_detected", "INC-0041", inverters=["INV-19", "INV-20", "INV-21"]),

@@ -100,9 +100,19 @@ def test_scenario3_watchlist_then_trigger_on_day3(baseline, tmp_path):
 
 # ---------------- false alarms ----------------
 
+def test_open_incident_inv16_until_report_day(baseline, tmp_path):
+    """INC-0037: INV-16 loses all week (watchlist on 12.7) and is fixed before the live scenarios (14.7+)."""
+    conn = connect(prepare_working_db(None, tmp_path / "base16.db"))
+    res = step(conn, "2026-07-12 12:00")
+    assert [w["inverter_id"] for w in res.watchlist] == ["INV-16"]
+    res = step(conn, "2026-07-14 12:00")
+    assert not res.watchlist
+
+
 def test_no_alarms_on_normal_days(baseline, tmp_path):
     conn = connect(prepare_working_db(None, tmp_path / "base.db"))
-    for day in ("2026-07-12", "2026-07-13"):
+    # 12.7 is no longer "normal": INC-0037 (INV-16) is still open and losing until 13.7 (scenario 4).
+    for day in ("2026-07-15", "2026-07-16"):
         for h in range(6, 19):
             res = step(conn, f"{day} {h:02d}:00")
             assert not res.cases and not res.agent_requests and not res.watchlist, (day, h)
