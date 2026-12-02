@@ -62,8 +62,7 @@ def production_chart(now: str, focus: str | None, days: int = 1, shade_loss: boo
                                  line=dict(color=MEDIAN, width=2, dash="dash"), connectgaps=False,
                                  hovertemplate="%{y:,.0f} kW<extra>חציון הדגם</extra>"))
         fig.add_trace(go.Scatter(x=wide.index, y=wide[focus], mode="lines", name=focus, connectgaps=False,
-                                 showlegend=False,      # named on hover; the colour already sets it apart
-                                 line=dict(color=FOCUS, width=2.5),
+                                 line=dict(color=FOCUS, width=3.5),      # the one strong line on the chart
                                  hovertemplate="%{y:,.0f} kW<extra>" + focus + "</extra>"))
     if cap_kw and cap_window:
         fig.add_trace(go.Scatter(x=[pd.Timestamp(cap_window[0]), pd.Timestamp(cap_window[1])], y=[cap_kw, cap_kw],

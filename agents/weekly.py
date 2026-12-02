@@ -7,6 +7,7 @@ Manual run:  python -m agents.weekly
 from __future__ import annotations
 
 import json
+import time
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -55,14 +56,16 @@ def build_prompt(data: dict) -> str:
 
 
 def generate(db_path: Path | str, *, label: str = "weekly", on_step: Callable[[dict], None] | None = None,
-             week_start: str = config.WEEKLY_WEEK_START) -> WeeklyOutcome:
+             week_start: str = config.WEEKLY_WEEK_START, timeout_s: float | None = None) -> WeeklyOutcome:
+    """timeout_s: deadline for the whole run (both attempts) — the demo passes config.AGENT_DEADLINE_S."""
+    deadline = time.monotonic() + timeout_s if timeout_s else None
     db_path = Path(db_path)
     with connect(db_path) as conn:
         data = weekly_metrics.compute(conn, week_start)
         audit.log(conn, DEMO_NOW, "weekly", "metrics_computed", dict(week_start=week_start, n=len(data["metrics"])))
     metrics = data["metrics"]
     runner = AgentRunner(label=label, db_path=db_path, demo_now=DEMO_NOW, audit_component="weekly",
-                         audit_db=db_path, on_step=on_step)
+                         audit_db=db_path, on_step=on_step, deadline=deadline)
     system = SYSTEM_PROMPT_FILE.read_text(encoding="utf-8")
     out = WeeklyOutcome(status="failed", metrics=metrics, tables=data["tables"])
 
@@ -72,6 +75,7 @@ def generate(db_path: Path | str, *, label: str = "weekly", on_step: Callable[[d
         out.runs.append(run)
         if run.is_error:
             out.attempts.append(dict(run_id=run.run_id, error=run.error))
+            out.status = "failed"            # incl. a retry that ran out of time → the caller falls back
             break
         with connect(db_path) as conn:
             vr, model = validator.validate_weekly(conn, run.structured, metrics=metrics)

@@ -13,7 +13,7 @@ from core import incidents
 from core.db import connect
 
 WEEKDAYS = ["שני", "שלישי", "רביעי", "חמישי", "שישי", "שבת", "ראשון"]
-ALERT = {"red": st.error, "blue": st.info, "yellow": st.warning, "gray": st.info, "green": st.success}
+ALERT_COLOR = {"red": "red", "blue": "blue", "yellow": "yellow", "gray": "gray", "green": "green"}
 ALERT_ICON = {"red": ":material/error:", "blue": ":material/power:", "yellow": ":material/visibility:",
               "gray": ":material/cloud:", "green": ":material/check_circle:"}
 
@@ -50,14 +50,20 @@ with st.sidebar:
 def run_agent(kind: str, live) -> None:
     """Run the agent in place with live steps (or the saved run); store the result."""
     ss.run_agent = False
-    status = st.status("הסוכן עובד…", expanded=True)
+    status = st.status("הסוכן עובד… קורא נתונים דרך הכלים שלו", expanded=True)   # spinner while waiting
 
     def on_step(s):
         with status:
             agent_panel.write_step(s)
 
+    def on_fallback(reason: str):                 # a live run that did not finish in time / failed
+        status.update(label=agent_panel.FALLBACK_TEXT)
+        with status:
+            st.caption(f":material/history: {agent_panel.FALLBACK_TEXT}")
+
     view = backup.run_with_fallback(kind, lambda: live(on_step), audit_db=config.WORKING_DB, demo_now=ss.now,
                                     on_step=on_step, force_backup=ss.backup_mode, announce=False,
+                                    on_fallback=on_fallback,
                                     delay_s=0 if ss.get("instant_replay") else backup.REPLAY_DELAY_S)
     ds.store_agent(view)
     status.update(label=agent_panel.summary_label(view), expanded=False,
@@ -71,16 +77,15 @@ st.markdown(f":material/solar_power: **{config.SITE_NAME}** &nbsp;·&nbsp; :mate
 
 # ============================================================================= scenario 4: weekly report
 if weekly:
-    st.subheader(f":material/summarize: דוח שבועי · {config.SITE_NAME} · {weekly_view.WEEK}")
     if ss.run_agent:
-        run_agent("weekly", lambda on_step: generate(config.WORKING_DB, label="weekly", on_step=on_step))
+        run_agent("weekly", lambda on_step: generate(config.WORKING_DB, label="weekly", on_step=on_step,
+                                                     timeout_s=config.AGENT_DEADLINE_S["weekly"]))
     elif ss.agent:
         agent_panel.render_done(ss.agent)
     if ss.agent and ss.agent.get("rendered"):
-        weekly_view.render(ss.agent, ss.now)
+        weekly_view.render(ss.agent, ss.now)          # the sent cards, then the report itself as a collapsed row
     elif not ss.run_agent:
         st.caption("הקוד מחשב את כל המדדים; הסוכן השבועי מפרש אותם. לחץ \"הפק דוח שבועי\" בסרגל.")
-    st.divider()
     audit_panel.render(since_id=ss.audit_since)
     st.stop()
 
@@ -89,17 +94,18 @@ res = ss.step
 states = [t["state"] for t in res["tiles"].values()]
 with connect(config.WORKING_DB, read_only=True) as conn:
     site_mw = conn.execute("SELECT SUM(ac_kw) / 1000 FROM readings WHERE ts = ?", (ss.now,)).fetchone()[0] or 0
-kpi = st.container(horizontal=True)
+# One thin strip instead of KPI cards + alert boxes: counts, site production, and the code's alerts.
 healthy = states.count("ok") + states.count("curtailed")       # curtailed inverters are healthy, just capped
-kpi.metric("ממירים תקינים", f"{healthy}/{len(states)}", border=True, icon=":material/check_circle:")
-kpi.metric("תקלות", states.count("fault"), border=True, icon=":material/error:")
-kpi.metric("במעקב", states.count("watch"), border=True, icon=":material/visibility:")
-kpi.metric("ייצור האתר עכשיו (MW)", f"{site_mw:,.1f}", border=True, icon=":material/solar_power:")
-
-for a in res["alerts"]:
-    ALERT[a["level"]](a["text"], icon=ALERT_ICON[a["level"]])
+strip = st.container(horizontal=True, border=True, vertical_alignment="center", gap="medium", key="kpi_strip")
+strip.markdown(f":green[:material/check_circle:] **{healthy}/{len(states)}** תקינים")
+strip.markdown(f":red[:material/error:] **{states.count('fault')}** תקלות")
+strip.markdown(f":yellow[:material/visibility:] **{states.count('watch')}** במעקב")
+strip.markdown(f":material/solar_power: **{site_mw:,.1f} MW** ייצור עכשיו")
+alerts = [f":{ALERT_COLOR[a['level']]}[{ALERT_ICON[a['level']]} {a['text']}]" for a in res["alerts"]]
 if not res["alerts"] and not res["watchlist"]:
-    st.success("כל הממירים תקינים. אין חריגות.", icon=":material/check_circle:")
+    alerts = [":green[:material/check_circle: כל הממירים תקינים. אין חריגות.]"]
+if alerts:
+    strip.markdown("  \n".join(alerts), width="stretch")
 
 tiles.render(res["tiles"])
 focus = sc.get("inverter")
@@ -111,11 +117,11 @@ elif res["watchlist"]:
 cur = sc.get("curtailment")
 cap = (config.INVERTER_AC_KW * cur["limit_pct"] / 100,
        (f"{sc['date']} {cur['start']}", f"{sc['date']} {cur['end']}")) if cur else (None, None)
-shade = bool(res["watchlist"]) or bool(ss.request and ss.request["mode"] == "investigation")
-# Scenario 3: only INV-07, its model median and the shaded loss between them (daytime, zoomed so the 7.5% dip
-# is obvious). Scenarios 1–2 keep the other inverters as thin, faint lines in the background.
-st.plotly_chart(charts.production_chart(ss.now, focus, days=max(1, watch_days), shade_loss=shade, context=not shade,
-                                        hours=(9, 17) if shade else (5, 20), zoom=shade,
+zoom = bool(res["watchlist"]) or bool(ss.request and ss.request["mode"] == "investigation")
+# Every inverter as a faint line, the model median dashed, the focus inverter strong. Scenario 3 (partial drop):
+# daytime only and a y axis that does not start at 0, so the 7.5% dip is obvious. No shaded area.
+st.plotly_chart(charts.production_chart(ss.now, focus, days=max(1, watch_days), hours=(9, 17) if zoom else (5, 20),
+                                        zoom=zoom,
                                         cap_kw=cap[0], cap_window=cap[1]),
                 config={"displayModeBar": False},
                 alt=f"ייצור כל הממירים עד {now:%H:%M}" + (f", {focus} מודגש מול חציון הדגם" if focus else ""))
@@ -162,7 +168,8 @@ def fault_event_body(inv: str) -> None:
     if ss.request:
         if ss.run_agent:
             run_agent(ss.scenario, lambda on_step: investigate(
-                config.WORKING_DB, ss.request, ss.now, label=f"{ss.scenario}_investigator", on_step=on_step))
+                config.WORKING_DB, ss.request, ss.now, label=f"{ss.scenario}_investigator", on_step=on_step,
+                timeout_s=config.AGENT_DEADLINE_S["investigator"]))
         elif ss.agent:
             agent_panel.render_done(ss.agent)
         else:
@@ -194,16 +201,21 @@ def fault_event_body(inv: str) -> None:
 
 
 with st.container(border=True):
-    if case or watch or ss.request:                       # the current event: open on arrival, can be collapsed
+    event_board.legend()
+    # One continuous list: the current event first (same row format, opens on arrival, can be collapsed),
+    # then the past incidents.
+    if case or watch or ss.request:
         inv = (ss.request or case or watch)["inverter_id"]
-        with st.container(border=True):
-            kind = "ממיר נפל" if (case and case["rule"] == "R1") else "ירידה חלקית — במעקב"
-            if event_board.event_header(f"{inv} · {kind}", event_board.status_of(ss), now, force_open=ss.run_agent):
+        what = "ממיר נפל" if (case and case["rule"] == "R1") else "ירידה חלקית — במעקב"
+        if ss.agent and ss.agent.get("rendered"):
+            what += f" — {report_card.FAULT_HE[ss.agent['rendered']['fault_type']]}"
+        if event_board.event_header(event_board.status_of(ss), now, inv, what, force_open=ss.run_agent):
+            with st.container(border=True):
                 fault_event_body(inv)
     elif info_case or summaries:                          # curtailment: an info event, not a fault
-        with st.container(border=True):
-            title = "הגבלת רשת" if (info_case and info_case["rule"] == "R2") or summaries else "מזג אוויר"
-            if event_board.event_header(f"{title} — נרשם, לא תקלה", "info", now):
+        title = "הגבלת רשת" if (info_case and info_case["rule"] == "R2") or summaries else "מזג אוויר"
+        if event_board.event_header("info", now, "כל האתר", f"{title} — נרשם, לא תקלה"):
+            with st.container(border=True):
                 if summaries:
                     s = summaries[0]
                     st.markdown(f"ההוראה {s['order_id']} ({s['start_ts'][11:]}–{s['end_ts'][11:]}, תקרה "
@@ -213,8 +225,6 @@ with st.container(border=True):
                     st.markdown(f"מנהל הרשת הורה על תקרה של {cur['limit_pct']}% בין {cur['start']} ל-{cur['end']}. "
                                 "כל האתר יורד יחד — **הקוד זיהה את ההוראה, הסוכן לא הופעל.**")
                 st.caption(":material/rule: כלל R2 · אין צורך בטכנאי")
-    else:
-        st.caption("אין אירועים פתוחים.")
     event_board.history_rows(ss.now, exclude={ss.incident_id} if ss.incident_id else set())
 
 # ----------------------------------------------------------------------------- audit log

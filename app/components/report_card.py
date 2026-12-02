@@ -11,6 +11,7 @@ import streamlit as st
 
 import config
 from app.components import charts
+from core.db import connect
 from core.urgency import LABELS_HE, rank
 
 FAULT_HE = {"insulation": "תקלת בידוד", "cooling": "בעיית קירור", "soiling": "אבק", "sensor": "חיישן", "grid": "רשת",
@@ -51,6 +52,35 @@ def sent_card(key: str, title: str, t: pd.Timestamp, sub: str, body: str, channe
         st.caption(f":material/send: {title} · {channel} · {t:%H:%M}")
 
 
+HOT_DAY_C = 40
+
+
+def raise_tag(view: dict, now: str) -> str:
+    """'הועלה מ"ביקור מתוכנן": בעיה חוזרת וגל חום' — the level the code set, then why in plain words, built by
+    code from the agent's evidence (a past incident = recurring problem) and the weather in the investigated
+    period (a day at 40°C or more = heat wave)."""
+    r, req = view["rendered"], view["request"]
+    why = []
+    if any(e["source_type"] == "incident" for e in r["evidence"]):
+        why.append("בעיה חוזרת")
+    since = (req.get("since_ts") or req.get("since") or now)[:10]
+    with connect(config.WORKING_DB, read_only=True) as conn:
+        hot = conn.execute("SELECT MAX(max_temp_c) FROM weather_daily WHERE date BETWEEN ? AND ?",
+                           (since, now[:10])).fetchone()[0]
+    if hot is not None and hot >= HOT_DAY_C:
+        why.append("גל חום")
+    tag = f"הועלה מ'{LABELS_HE[req['urgency_floor']]}'"
+    return f"{tag}: {' ו'.join(why)}" if why else tag
+
+
+def plain(text: str) -> str:
+    """Agent text about urgency, without the internal word 'רצפה' (floor)."""
+    for old, new in (("רצפת הקוד", "הרמה שהקוד קבע"), ("הרצפה", "הרמה שהקוד קבע"), ("מהרצפה", "מהרמה שהקוד קבע"),
+                     ("רצפה", "הרמה שהקוד קבע")):
+        text = text.replace(old, new)
+    return text
+
+
 def manager_report(view: dict, now: str) -> None:
     """2. Collapsed report: interpretation + code-computed chart."""
     r, req = view["rendered"], view["request"]
@@ -62,10 +92,10 @@ def manager_report(view: dict, now: str) -> None:
         cols = st.container(key="mgr_metrics").columns(3)
         cols[0].metric("סוג תקלה", FAULT_HE[r["fault_type"]], border=True)
         cols[1].metric("ביטחון", CONF_HE[r["confidence"]], border=True)
+        # The tag appears only when the agent raised the level the code set, in plain words; otherwise none.
         cols[2].metric("דחיפות", LABELS_HE[r["recommended_urgency"]], border=True,
-                       delta=(f"רצפת הקוד: {LABELS_HE[floor]} — הסוכן העלה" if raised else "= רצפת הקוד"),
-                       delta_color="orange" if raised else "off", delta_arrow="up" if raised else "off")
-        st.caption(f":material/gavel: **נימוק הדחיפות:** {r['urgency_reason']}")
+                       delta=raise_tag(view, now) if raised else None, delta_color="orange", delta_arrow="up")
+        st.caption(f":material/gavel: **נימוק הדחיפות:** {plain(r['urgency_reason'])}")
 
         st.markdown("###### ראיות")
         for e in r["evidence"]:
@@ -80,8 +110,7 @@ def manager_report(view: dict, now: str) -> None:
         since = req.get("since_ts") or req.get("since") or now
         days = (pd.Timestamp(now).normalize() - pd.Timestamp(since).normalize()).days + 1
         inv_mode = req["mode"] == "investigation"
-        st.plotly_chart(charts.production_chart(now, r["inverter_id"], days=max(1, days), context=False,
-                                                shade_loss=inv_mode, height=240, zoom=inv_mode,
+        st.plotly_chart(charts.production_chart(now, r["inverter_id"], days=max(1, days), height=240, zoom=inv_mode,
                                                 hours=(9, 17) if inv_mode else (5, 20)),
                         config={"displayModeBar": False}, key=f"mgr_chart_{r['inverter_id']}",
                         alt=f"{r['inverter_id']} מול חציון הדגם, מחושב בקוד")

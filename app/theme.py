@@ -49,8 +49,13 @@ def css(t: dict) -> str:
 [data-testid="stMetricLabel"] p {{ color: {t['muted']}; font-size: 0.8rem; }}
 [data-testid="stMetricLabel"] *, [data-testid="stMetricValue"] * {{ white-space: normal !important; overflow: visible !important;
   text-overflow: clip !important; }}
-/* compact page head: no big empty band above the site name / clock line */
-[data-testid="stMainBlockContainer"] {{ padding-top: 3.6rem !important; }}
+/* compact page head: the site name / clock line sits right under the top tabs */
+[data-testid="stMainBlockContainer"] {{ padding-top: 2.6rem !important; }}
+/* the one thin strip under the head (counts + the code's alerts) */
+.st-key-kpi_strip {{ padding: 4px 12px !important; gap: 0.4rem 1.1rem !important; }}
+.st-key-kpi_strip p {{ font-size: 0.88rem; line-height: 1.5; }}
+/* event list rows: the current event's row and the history lines, same type size */
+.st-key-event_row {{ gap: 0.3rem !important; }}
 /* small metric cards inside the manager report: text must fit, never truncate */
 .st-key-mgr_metrics [data-testid="stMetricValue"] {{ font-size: 1rem !important; }}
 .st-key-mgr_metrics [data-testid="stMetricValue"] *, .st-key-mgr_metrics [data-testid="stMetricDelta"] * {{

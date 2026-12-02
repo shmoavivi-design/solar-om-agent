@@ -44,7 +44,12 @@ def _find_claude_bin() -> str | None:
 
 CLAUDE_BIN = _find_claude_bin()
 AGENT_MODEL = "sonnet"
-AGENT_TIMEOUT_S = 180
+AGENT_TIMEOUT_S = 180           # hard cap per single `claude -p` process
+# Demo deadline for a whole live run (first attempt + the one --resume retry). Past it, the demo switches to the
+# saved run of the same scenario. Set 2.12 from the logged runs (runs/*.result.json): the longest complete run was
+# 43.7 s for the investigator (28.4 + 15.3 retry) and 68.8 s for the weekly agent (47.5 + 21.3 retry) — not all
+# under 30 s, so ~30% above the longest: 43.7×1.3 ≈ 57 → 60 s, 68.8×1.3 ≈ 89 → 90 s.
+AGENT_DEADLINE_S = {"investigator": 60, "weekly": 90}
 AGENT_MAX_RETRIES = 1
 
 # --- Demo site (fictional) ----------------------------------------------------

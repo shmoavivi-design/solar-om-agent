@@ -363,6 +363,12 @@
       "unit": "דפוסים",
       "description": "דפוסי טעות שחזרו פעמיים ואין להם עדיין לקח",
       "section": "system"
+    },
+    "cleaning_payback_days": {
+      "value": 22.0,
+      "unit": "ימים",
+      "description": "תוך כמה ימים מהניקוי התוספת בייצור מחזירה את עלות הניקוי (בהנחה שאין גשם)",
+      "section": "cleaning"
     }
   },
   "tables": {

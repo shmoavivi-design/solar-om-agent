@@ -14,12 +14,13 @@ from app import theme  # noqa: E402
 
 theme.apply()
 
+PAGES = Path(__file__).parent / "app_pages"
+# Order (final round, 2.12): the app opens on the live demo.
 pages = [
-    st.Page(Path(__file__).parent / "app_pages" / "architecture.py", title="ארכיטקטורה", icon=":material/account_tree:",
-            default=True),
-    st.Page(Path(__file__).parent / "app_pages" / "demo.py", title="הדגמה חיה", icon=":material/play_circle:",
-            url_path="demo"),
-    st.Page(Path(__file__).parent / "app_pages" / "data_sources.py", title="מקורות נתונים",
-            icon=":material/database:", url_path="data"),
+    st.Page(PAGES / "demo.py", title="הדגמה חיה", icon=":material/play_circle:", url_path="demo", default=True),
+    st.Page(PAGES / "data_sources.py", title="מקורות נתונים", icon=":material/database:", url_path="data"),
+    st.Page(PAGES / "architecture.py", title="ארכיטקטורה וסדר עבודה", icon=":material/account_tree:",
+            url_path="architecture"),
+    st.Page(PAGES / "how_i_worked.py", title="איך עבדתי", icon=":material/route:", url_path="how"),
 ]
 st.navigation(pages, position="top").run()

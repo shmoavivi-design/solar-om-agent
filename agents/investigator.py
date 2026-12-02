@@ -12,6 +12,7 @@ Manual run (stage 3 done-criterion):
 from __future__ import annotations
 
 import json
+import time
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -84,7 +85,9 @@ def _schema_hint() -> dict:
 
 
 def investigate(db_path: Path | str, request: dict, now: str, *, label: str,
-                on_step: Callable[[dict], None] | None = None) -> InvestigationOutcome:
+                on_step: Callable[[dict], None] | None = None, timeout_s: float | None = None) -> InvestigationOutcome:
+    """timeout_s: deadline for the whole run (both attempts) — the demo passes config.AGENT_DEADLINE_S."""
+    deadline = time.monotonic() + timeout_s if timeout_s else None
     db_path = Path(db_path)
     with connect(db_path) as conn:
         metrics = metrics_mod.build(conn, request, now)
@@ -93,7 +96,7 @@ def investigate(db_path: Path | str, request: dict, now: str, *, label: str,
         prompt = build_prompt(conn, request, metrics, floor, floor_reasons, now)
     system = SYSTEM_PROMPT_FILE.read_text(encoding="utf-8")
     runner = AgentRunner(label=label, db_path=db_path, demo_now=now, audit_component="investigator",
-                         audit_db=db_path, on_step=on_step)
+                         audit_db=db_path, on_step=on_step, deadline=deadline)
     out = InvestigationOutcome(status="failed", request=request, metrics=metrics)
 
     message, resume, tool_calls = prompt, None, []
@@ -104,6 +107,7 @@ def investigate(db_path: Path | str, request: dict, now: str, *, label: str,
         if run.is_error:
             out.attempts.append(dict(run_id=run.run_id, error=run.error))
             _audit(db_path, now, "agent_error", dict(run_id=run.run_id, error=run.error), request)
+            out.status = "failed"            # incl. a retry that ran out of time → the caller falls back
             break
         with connect(db_path) as conn:
             vr, model = validator.validate_investigation(conn, run.structured, request=request, metrics=metrics,

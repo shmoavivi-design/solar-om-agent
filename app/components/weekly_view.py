@@ -1,7 +1,7 @@
 """Scenario 4 — the weekly report (SPEC §9.2, compact version decided 2.12).
 
 Top: two "sent" cards (the alert to the department head about an incident past its handling time; the report
-itself was sent), then the bottom line (3 points). "Production vs plan" holds the report's only chart
+itself was sent). Under them the report itself, collapsed by default to one row; open: the bottom line (3 points). "Production vs plan" holds the report's only chart
 (cumulative vs plan + two paths + gap bar). The other sections are collapsible: a title + one line; inside,
 1–2 key numbers and 2–3 short points. A proposed lesson has approve / reject buttons (a person decides).
 Every number is computed by code; agent text references metrics only."""
@@ -26,7 +26,7 @@ SECTIONS = {
         ("gap_uncontrollable_share_pct", "מתוך הפער: לא בשליטתנו (מזג אוויר והגבלות)"),
         ("eom_gap_no_cleaning_pct", "פער מהתכנון בסוף החודש – בלי ניקוי"),
         ("eom_gap_with_cleaning_pct", "פער מהתכנון בסוף החודש – עם ניקוי"),
-        ("cleaning_benefit_ils", "תועלת הניקוי עד סוף החודש")]),
+        ("cleaning_payback_days", None)]),      # "הניקוי מחזיר את עצמו תוך כ-X ימים (בהנחה שאין גשם)"
     "faults": ("תקלות", ":material/build:", [
         ("incidents_open_now", "תקלות פתוחות כרגע"),
         ("escalations_count", "חורגות מזמן הטיפול")]),
@@ -42,10 +42,13 @@ SECTIONS = {
 }
 
 
-def _cards(m: dict, cards: list[tuple[str, str]]) -> None:
+def _cards(m: dict, cards: list[tuple[str, str | None]]) -> None:
     present = [(k, label) for k, label in cards if k in m]
     for col, (k, label) in zip(st.columns(len(present)), present):
-        col.metric(label, fmt(m[k]), border=True)
+        if k == "cleaning_payback_days":
+            col.metric("הניקוי מחזיר את עצמו (בהנחה שאין גשם)", f"תוך כ-{m[k]['value']:.0f} ימים" if m[k]["value"] else "—", border=True)
+        else:
+            col.metric(label, fmt(m[k]), border=True)
 
 
 def sent_cards(view: dict, now: str) -> None:
@@ -87,10 +90,27 @@ def lesson_card(i: int, pl: dict, now: str) -> None:
             st.caption(f":material/block: נדחה ({decided[0]}) — נרשם במאגר וביומן, לא ישמש בחקירות.")
 
 
-def render(view: dict, now: str) -> None:
-    r, m, tables = view["rendered"], view["metrics"], view.get("tables") or {}
-    sent_cards(view, now)
+def _toggle_report() -> None:
+    st.session_state.weekly_open = not st.session_state.get("weekly_open", False)
 
+
+def render(view: dict, now: str) -> None:
+    """The sent cards, then the report itself as one collapsed row (a toggle button, not an expander: the report's
+    sections are expanders, and Streamlit does not nest them)."""
+    sent_cards(view, now)
+    is_open = st.session_state.get("weekly_open", False)
+    with st.container(border=True, key="weekly_report"):
+        head = st.container(horizontal=True, vertical_alignment="center")
+        head.markdown(f":material/summarize: **הדוח השבועי · {config.SITE_NAME} · {WEEK}**")
+        head.button("", key="btn_weekly_toggle", on_click=_toggle_report, type="tertiary",
+                    icon=":material/expand_less:" if is_open else ":material/expand_more:",
+                    help="סגור את הדוח" if is_open else "פתח את הדוח")
+        if is_open:
+            report(view, now)
+
+
+def report(view: dict, now: str) -> None:
+    r, m, tables = view["rendered"], view["metrics"], view.get("tables") or {}
     with st.container(border=True):
         head = st.container(horizontal=True, vertical_alignment="center")
         head.markdown("#### :material/summarize: השורה התחתונה")

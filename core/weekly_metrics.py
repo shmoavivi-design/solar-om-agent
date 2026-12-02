@@ -17,6 +17,7 @@ Method (all from data the site really has — readings, irradiance, daily summar
 from __future__ import annotations
 
 import json
+import math
 
 import numpy as np
 import pandas as pd
@@ -58,6 +59,18 @@ def site_daily(conn, start: str, end: str) -> pd.DataFrame:
     ds["pr"] = ds.actual / ds.expected
     ds["pr_clean"] = (ds.actual + ds.fault_kwh + ds.curtail_kwh) / ds.expected   # soiling (+ weather noise) only
     return ds
+
+
+def cleaning_payback_days(cost_ils: float, expected_kwh_per_day: float, pr_clean: float, pr_dirty: float,
+                          price_ils_per_kwh: float) -> int | None:
+    """Days after cleaning until the extra production pays for it, assuming no rain. Cleaning lifts the PR from
+    `pr_dirty` (where it would be without cleaning) to `pr_clean`; afterwards both paths lose PR at the same
+    soiling rate, so the daily gain stays constant: expected kWh × (pr_clean − pr_dirty) × price.
+    None when cleaning would not raise production."""
+    gain = expected_kwh_per_day * (pr_clean - pr_dirty) * price_ils_per_kwh
+    if gain <= 0:
+        return None
+    return math.ceil(cost_ils / gain)
 
 
 def compute(conn, week_start: str = config.WEEKLY_WEEK_START, report_date: str = config.WEEKLY_REPORT_DATE) -> dict:
@@ -161,6 +174,13 @@ def compute(conn, week_start: str = config.WEEKLY_WEEK_START, report_date: str =
     m["cleaning_benefit_mwh"] = _m((eom_cl - eom_no) / 1000, "MWh", "תוספת ייצור עד סוף החודש אם מנקים עכשיו", P_)
     m["cleaning_benefit_ils"] = _m((eom_cl - eom_no) * config.PRICE_ILS_PER_KWH, "₪",
                                    "שווי התוספת עד סוף החודש אם מנקים עכשיו", P_)
+    # Same two paths as the forecast: with cleaning the PR returns to its after-cleaning level and dust builds up
+    # again from zero at the same rate as before; without it the PR keeps falling. Their gap is constant.
+    pr_at_cleaning = pr_now + slope * (clean_day + 1)
+    m["cleaning_payback_days"] = _m(cleaning_payback_days(config.CLEANING_COST_ILS, exp_daily, pr_ref, pr_at_cleaning,
+                                                          config.PRICE_ILS_PER_KWH), "ימים",
+                                    "תוך כמה ימים מהניקוי התוספת בייצור מחזירה את עלות הניקוי (בהנחה שאין גשם)",
+                                    S)
     tables["forecast"] = fc_rows
     # cumulative month-to-date vs plan (the report's one chart)
     plan_cum = plan_d.cumsum()

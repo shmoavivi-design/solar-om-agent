@@ -23,10 +23,15 @@ def write_step(s: dict) -> None:
         st.markdown(f"{ICONS.get(kind, '')} {s['text']}")
 
 
+FALLBACK_TEXT = "עובר להרצה שמורה"
+
+
 def summary_label(view: dict) -> str:
     tools = sum(1 for s in view["steps"] if s["kind"] == "tool")
     verdict = {"validated": "הבודק ✓ אומת", "unverified": "הבודק: לא אומת", "failed": "נכשל"}[view["status"]]
-    return f"הסוכן סיים — {tools} קריאות לכלים · {verdict}"
+    # A live run that fell back (timeout / failure) says so in small type; backup mode chosen on purpose doesn't.
+    switched = f" · {FALLBACK_TEXT}" if view.get("fallback_reason") and view["fallback_reason"] != "backup mode selected" else ""
+    return f"הסוכן סיים — {tools} קריאות לכלים · {verdict}{switched}"
 
 
 def render_done(view: dict) -> None:

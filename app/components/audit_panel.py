@@ -15,7 +15,7 @@ COMPONENT_HE = {"scanner": "סורק", "filter": "סינון", "rules": "כלל�
                 "investigator": "סוכן", "weekly": "סוכן", "validator": "בודק", "human": "אדם", "mcp": "סוכן"}
 ACTION_HE = {
     "scan": "סריקה", "per_inverter": "בדיקה לפי ממיר", "curtailment": "הגבלת רשת", "clouds": "מזג אוויר",
-    "site_level": "בעיה באתר", "sensor_cluster": "חשד לחיישן", "floor": "רצפת דחיפות",
+    "site_level": "בעיה באתר", "sensor_cluster": "חשד לחיישן", "floor": "דחיפות מינימלית",
     "entered": "נכנס למעקב", "updated": "מעקב עודכן", "triggered": "עבר את הסף — חקירה", "reset": "המעקב אופס",
     "curtailment_ended": "ההגבלה הסתיימה", "agent_start": "הסוכן הופעל", "isolation_check": "בדיקת בידוד",
     "agent_finished": "הסוכן סיים", "agent_error": "שגיאת סוכן", "accepted": "התשובה אומתה", "rejected": "התשובה נדחתה",

@@ -41,7 +41,8 @@ def reset(key: str) -> None:
     st.session_state.update(scenario=key, cp=0, now=None, prev_now=None, step=None, request=None, agent=None,
                             agent_cache=None, run_agent=False, incident_id=None, feedback_id=None,
                             audit_since=audit_since, history=[], step_cache={}, feedback_dialog=False,
-                            event_open=True, event_note=None, note_input="")
+                            event_open=True, event_note=None, note_input="",
+                            weekly_open=False)
     advance(record=False)
 
 
@@ -53,7 +54,7 @@ def ensure_state() -> None:
 
 
 def _jump_from_url() -> None:
-    """Dev aid for screenshots (README, visual checks): ?s=3&steps=4 opens scenario 3 after 4 'next' steps,
+    """Dev aid for screenshots (README, visual checks): ?s=3&steps=4 (&open=1) opens scenario 3 after 4 'next' steps,
     in backup mode with no replay delay, so no live agent run is spent. Not part of the presentation."""
     q = st.query_params
     if "s" not in q:
@@ -63,6 +64,8 @@ def _jump_from_url() -> None:
     reset(f"scenario_{q['s']}")
     for _ in range(int(q.get("steps", 0))):
         advance()
+    if q.get("open"):                       # ?open=1: the weekly report row opened
+        ss.weekly_open = True
 
 
 def next_item() -> str | None:

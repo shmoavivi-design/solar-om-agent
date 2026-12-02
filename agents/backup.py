@@ -125,11 +125,34 @@ def view(outcome, kind: str) -> dict:
                 result_path=str(outcome.result_path) if outcome.result_path else None)
 
 
+def audit_replay(conn, demo_now: str, v: dict) -> None:
+    """Write the saved run's steps to the audit log the way a live run writes them (agent start, each tool
+    call, the validator's verdict, the result), each marked source='backup' — so the log is not empty when the
+    demo plays a saved run."""
+    component = "weekly" if v["kind"] == "weekly" else "investigator"
+    mark = dict(source="backup", saved_from=v.get("saved_from"))
+    audit.log(conn, demo_now, component, "agent_start", dict(**mark, run_id=v.get("saved_from")))
+    attempt = 0
+    for s in v["steps"]:
+        if s["kind"] == "tool":
+            audit.log(conn, demo_now, "mcp", s["tool"], dict(args=s.get("input") or {}, agent=component, **mark))
+        elif s["kind"] == "validator":
+            attempt += 1
+            audit.log(conn, demo_now, "validator", "accepted" if s["ok"] else "rejected",
+                      dict(attempt=attempt, ok=s["ok"], errors=s.get("errors", []), **mark))
+    r = v.get("rendered") or {}
+    final = f"report_{v['status']}" if component == "weekly" else f"investigation_{v['status']}"
+    audit.log(conn, demo_now, component, final, dict(**mark, fault_type=r.get("fault_type"),
+                                                     urgency=r.get("recommended_urgency")))
+
+
 def run_with_fallback(kind: str, live: Callable[[], object], *, audit_db: Path | str | None = None,
                       demo_now: str = "", on_step: Callable[[dict], None] | None = None,
-                      force_backup: bool = False, delay_s: float = REPLAY_DELAY_S, announce: bool = True) -> dict:
-    """Run live; on any failure to run (not a validator rejection) replay the saved run instead.
-    announce=False keeps the switch to the saved run off the screen (the demo UI); it is always audited."""
+                      force_backup: bool = False, delay_s: float = REPLAY_DELAY_S, announce: bool = True,
+                      on_fallback: Callable[[str], None] | None = None) -> dict:
+    """Run live; on any failure to run (timeout, crash — not a validator rejection) replay the saved run instead.
+    announce=False keeps the switch to the saved run out of the step list (the demo UI shows its own small
+    note through on_fallback, called only when a live run was tried and failed). Always audited."""
     reason = "backup mode selected" if force_backup else None
     if not force_backup:
         try:
@@ -147,6 +170,11 @@ def run_with_fallback(kind: str, live: Callable[[], object], *, audit_db: Path |
                       dict(kind=kind, reason=reason))
     if on_step and announce and not force_backup:
         on_step(dict(kind="info", text=f"הסוכן החי לא זמין ({reason[:80]}) — עובר לריצה השמורה"))
+    if on_fallback and not force_backup:
+        on_fallback(reason)
     v = replay(kind, on_step, delay_s, announce=announce)
     v["fallback_reason"] = reason
+    if audit_db:
+        with connect(audit_db) as conn:
+            audit_replay(conn, demo_now, v)
     return v

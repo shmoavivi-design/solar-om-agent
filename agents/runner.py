@@ -138,12 +138,19 @@ def summarize_result(tool: str, payload: dict) -> str | None:
 class AgentRunner:
     def __init__(self, *, label: str, db_path: Path | str, demo_now: str, audit_component: str = "investigator",
                  audit_db: Path | str | None = None, on_step: Callable[[dict], None] | None = None,
-                 timeout_s: int | None = None, model: str | None = None):
+                 timeout_s: int | None = None, model: str | None = None, deadline: float | None = None):
         self.label, self.db_path, self.demo_now = label, Path(db_path), demo_now
         self.component, self.audit_db = audit_component, audit_db
         self.on_step = on_step
         self.timeout_s = timeout_s or config.AGENT_TIMEOUT_S   # read at call time (tests patch it)
+        self.deadline = deadline          # time.monotonic() by which the whole run (all attempts) must end
         self.model = model or config.AGENT_MODEL
+
+    def effective_timeout(self) -> float:
+        """Seconds this process may run: the per-process cap, or less if the run's deadline comes first."""
+        if self.deadline is None:
+            return self.timeout_s
+        return max(0.5, min(self.timeout_s, self.deadline - time.monotonic()))
 
     # ---------------------------------------------------------------- command
     def _mcp_config(self, run_id: str) -> Path:
@@ -203,7 +210,8 @@ class AgentRunner:
             timed_out.set()
             proc.kill()
 
-        timer = threading.Timer(self.timeout_s, _kill)
+        limit = self.effective_timeout()
+        timer = threading.Timer(limit, _kill)
         timer.start()
         pending: dict[str, str] = {}      # tool_use_id → short tool name
         try:
@@ -223,7 +231,7 @@ class AgentRunner:
             mcp_cfg.unlink(missing_ok=True)
         run.duration_s = round(time.time() - t0, 1)
         if timed_out.is_set():
-            run.is_error, run.error = True, f"timeout after {self.timeout_s}s"
+            run.is_error, run.error = True, f"timeout after {limit:.0f}s"
         elif proc.returncode and not run.error:
             run.is_error, run.error = True, f"exit {proc.returncode}: {proc.stderr.read()[:500]}"
         if run.structured is None and not run.is_error:

@@ -4,18 +4,21 @@
 
 An AI-agent layer that sits **on top of** an existing solar monitoring platform and handles what happens *after* an anomaly is detected: filtering false alarms, applying known rules, investigating the cases no rule explains, briefing the technician, and writing the weekly O&M report.
 
-> **Status:** complete demo: four scenarios end to end, architecture tab, data-sources tab, backup mode, 91 tests.
+> **Status:** complete demo: four scenarios end to end, four tabs (live demo, data sources, architecture and order of work, how I worked), backup mode with a deadline for live runs, 103 tests.
 
 ## Screenshots
 
+Every step of every scenario (backup mode) and every tab is in [`docs/screenshots/`](docs/screenshots/). A selection:
+
 | | |
 |---|---|
-| **Architecture:** the flow, coloured by who acts (data, code, AI, human), and the four principles | ![Architecture](docs/screenshots/0_architecture.png) |
-| **Scenario 1, inverter trip:** rule R1, urgency floor "now", the agent's technician briefing, the project manager's alert and the dispatch approval | ![Scenario 1](docs/screenshots/1_scenario1_trip.png) |
-| **Scenario 2, grid curtailment:** all 22 inverters capped, the grid order matched by code, no agent | ![Scenario 2](docs/screenshots/2_scenario2_curtailment.png) |
-| **Scenario 3, hot-hours drop:** INV-07 vs. its model median, loss shaded; watchlist ₪ counter crosses 500 ₪, the agent investigates and raises the urgency | ![Scenario 3](docs/screenshots/3_scenario3_cooling.png) |
-| **Scenario 4, weekly report:** alert to the department head about an incident past its handling time (with the project manager's note), cumulative production vs plan with and without cleaning, lesson to approve | ![Weekly report](docs/screenshots/4_weekly_report.png) |
-| **Data sources:** every store the agents read, the real system it stands for, and the tool that reads it | ![Data sources](docs/screenshots/5_data_sources.png) |
+| **Scenario 1, inverter trip:** a thin status strip, rule R1, the agent's technician briefing, the project manager's alert and the dispatch approval; the event board is one list with status squares | ![Scenario 1](docs/screenshots/s1_3_agent_briefing.png) |
+| **Scenario 2, grid curtailment:** all 22 inverters capped, the grid order matched by code, no agent | ![Scenario 2](docs/screenshots/s2_3_curtailment_ended.png) |
+| **Scenario 3, hot-hours drop:** INV-07 (strong line) vs. its model median (dashed) and every other inverter (faint); the watchlist ₪ counter crosses 500 ₪ and the agent investigates | ![Scenario 3](docs/screenshots/s3_4_agent_investigation.png) |
+| **Scenario 4, weekly report:** the sent alert to the department head (with the project manager's note) and the report notice; the report itself opens from one collapsed row | ![Weekly report](docs/screenshots/s4_3_report_open.png) |
+| **Data sources:** every store the agents read, the real system it stands for, and the tool that reads it | ![Data sources](docs/screenshots/tab_data_sources.png) |
+| **Architecture and order of work:** understanding needs → mapping → infrastructure → building the app, the flow, and the app's two agents | ![Architecture](docs/screenshots/tab_architecture.png) |
+| **How I worked:** the process, the time split, lessons from earlier projects, and the decisions that set the direction | ![How I worked](docs/screenshots/tab_how_i_worked.png) |
 
 ---
 
@@ -94,7 +97,7 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt     # Windows (use .venv/bin/ on macOS/Linux)
 
 .venv/Scripts/python -m generator.build                       # build data/baseline.db (~7 s, deterministic)
-.venv/Scripts/python -m pytest                                # 91 tests
+.venv/Scripts/python -m pytest                                # 103 tests
 
 # live agent runs from the command line
 .venv/Scripts/python -m agents.investigator scenario_3        # replays the scenario, then runs the agent
@@ -133,7 +136,7 @@ mcp_server/          read-only MCP tools
 agents/              runner (claude -p), investigator, weekly, backup, prompts/, schemas
 demo_backup/         saved validated runs for backup mode
 app/                 Streamlit UI
-tests/               91 tests
+tests/               103 tests
 docs/claude_code_log.md   how this was built with Claude Code: what went wrong and how it was caught
 SPEC.md              full specification (Hebrew)
 ```
