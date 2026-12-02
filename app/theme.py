@@ -52,7 +52,7 @@ def css(t: dict) -> str:
 [data-testid="stMetricLabel"] *, [data-testid="stMetricValue"] * {{ white-space: normal !important; overflow: visible !important;
   text-overflow: clip !important; }}
 /* compact page head: the site name / clock line sits right under the top tabs */
-[data-testid="stMainBlockContainer"] {{ padding-top: 4rem !important; }}
+[data-testid="stMainBlockContainer"] {{ padding-top: 4rem !important; padding-bottom: 2rem !important; }}
 /* the one thin strip under the head (counts + the code's alerts) */
 .st-key-kpi_strip {{ padding: 4px 12px !important; gap: 0.4rem 1.1rem !important; }}
 .st-key-kpi_strip p {{ font-size: 0.88rem; line-height: 1.5; }}
@@ -65,6 +65,7 @@ def css(t: dict) -> str:
   margin-inline-end: 4px; }}
 .ev-urg {{ border: 1px solid {t['muted']}; color: {t['text']}; border-radius: 6px; padding: 0 7px; font-size: .8rem;
   line-height: 1.5; white-space: nowrap; }}
+.ev-urg-done {{ color: {t['muted']}; border-color: {t['border']}; opacity: .75; }}
 .ev-legend {{ font-size: .85rem; color: {t['muted']}; }}
 /* grey = code, turquoise = AI — everywhere in the app */
 .st-key-box_code {{ background: rgba(142,160,189,.12) !important; border-color: rgba(142,160,189,.45) !important; }}

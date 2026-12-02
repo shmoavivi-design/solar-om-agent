@@ -63,8 +63,12 @@ def square(state: str) -> str:
 
 
 def row_html(state: str, urgency: str | None, when, inverter: str, what: str) -> str:
-    """Status square · urgency (text) · date · inverter · description."""
-    urg = f'<span class="ev-urg">{LABELS_HE[urgency]}</span>' if urgency else ""
+    """Status square · urgency (text) · date · inverter · description. A handled event shows a dim grey 'טופל'
+    instead of its urgency (the original urgency stays inside the event, in the code and agent boxes)."""
+    if state in ("done", "info"):
+        urg = f'<span class="ev-urg ev-urg-done">{STATE_HE["done"]}</span>'
+    else:
+        urg = f'<span class="ev-urg">{LABELS_HE[urgency]}</span>' if urgency else ""
     return (f'<span class="ev-row">{square(state)}{urg}<span>{pd.Timestamp(when):%d.%m.%Y} · '
             f'<b>{html.escape(inverter)}</b> · {html.escape(what)}</span></span>')
 

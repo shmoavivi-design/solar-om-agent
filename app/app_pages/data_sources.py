@@ -37,7 +37,7 @@ with tabs[0]:
                                 "module_temp_c": "טמפ' פאנל (°C)"}).fillna("—").set_index("זמן"))
 
 with tabs[1]:
-    source("מערכת התחזוקה (CMMS)", "get_incident_history")
+    source("מערכת תחזוקה (CMMS)", "get_incident_history")
     df = q("SELECT id, detected_at, inverter_id, symptom, fault_type, status, technician_notes, manager_notes, root_cause_actual "
            "FROM incidents ORDER BY detected_at DESC")
     st.table(df.rename(columns={"id": "מזהה", "detected_at": "זוהה", "inverter_id": "ממיר", "symptom": "תסמין",
@@ -45,7 +45,7 @@ with tabs[1]:
                                 "root_cause_actual": "הסיבה בפועל"}).fillna("—").set_index("מזהה"))
 
 with tabs[2]:
-    source("מאגר הנכסים", "get_inverter_info")
+    source("ציוד ואחריות", "get_inverter_info")
     df = q("SELECT id, model, model_name, manufacturer, ac_kw, install_date, warranty_end, "
            "expected_degradation_pct_per_year FROM inverters ORDER BY id")
     st.table(df.rename(columns={"id": "ממיר", "model": "דגם", "model_name": "שם דגם", "manufacturer": "יצרן",

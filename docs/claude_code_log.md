@@ -283,3 +283,11 @@ The conclusions were identical in all 6 runs, so the prompt didn't need strength
 - **INV-12 (INC-0040):** now in progress — technician came 10.7 14:00, comms modem on order. It is "planned visit" and dispatched, so the escalation rule never flags it (test); weekly metrics unchanged (all values identical to the saved run).
 - Checked: full click-through rehearsal 1→4 in backup mode (incl. approving the lesson from the collapsed report), timeout/fallback and backup-audit tests, cleaning card on screenshot. Screenshots of every step replaced. Caught: rapid screenshots share one working.db and can collide ("malformed") — retaken singly; noted in the handoff.
 - Tests: 107.
+
+### Tabs round (2026-12-02, night)
+- **Demo:** a handled row (green) shows a dim grey "טופל" tag instead of its urgency; open / in-progress rows keep the urgency. The original urgency stays inside the event (code and agent boxes).
+- **Architecture and order of work:** the two bottom boxes (flow, the app's agents) are gone; the four cards use the freed height with larger type (titles 1.55 rem, tags/lines ≈1.1–1.15 rem). "הבנת צרכים": lead line + three people, each with their question; no tags, no "in this project" line. "בניית האפליקציה": three bold-titled lines + the highlighted "המערכת מכינה את ההחלטה, והאדם מקבל אותה."; no "in this project" line. Terms: "מערכת תחזוקה (CMMS)", "ציוד ואחריות" (also in the data-sources tab).
+- **How I worked:** three steps (… ← בדיקה ושיפור בסבבים), "כיומיים בסך הכול:" with three equal ⅓ tags, new arrow line for the job-search agent, "שאלות ששינו את הכיוון" with the new middle answer; type ≈1.2–1.3 rem.
+- **No scrolling:** the architecture page measured 906 px at 1500×860 — Streamlit's 10 rem bottom padding, not the content. Bottom padding is now 2 rem on every page; both tabs measure 860/860.
+- Screenshot script: tab pages now wait for their content (the data tab's first table renders late on a cold session; a 4 s wait caught an empty skeleton).
+- Checked: two full rehearsals 1→4 in backup mode (34 steps each, no problems); all screenshots retaken. Tests: 108 (+ handled row shows "טופל").

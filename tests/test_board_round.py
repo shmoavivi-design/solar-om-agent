@@ -49,6 +49,12 @@ def test_row_has_square_urgency_text_then_date():
     assert "ev-urg" in html and "#facc15" in html                  # yellow square, urgency as text
 
 
+def test_handled_row_shows_done_not_urgency():
+    html = event_board.row_html("done", "now", "2026-07-09 11:30", "INV-05", "רשת")
+    assert "ev-urg-done" in html and "טופל" in html and "עכשיו" not in html
+    assert "יום העבודה הבא" in event_board.row_html("open", "next_business_day", "2026-07-05 09:00", "INV-16", "x")
+
+
 def test_current_event_starts_closed():
     src = (Path(__file__).resolve().parent.parent / "app" / "demo_state.py").read_text(encoding="utf-8")
     assert "event_open=False" in src
