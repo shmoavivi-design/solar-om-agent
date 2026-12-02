@@ -25,27 +25,30 @@ def current() -> dict:
 def css(t: dict) -> str:
     return f"""<style>
 .stApp {{ background: {t['bg']}; color: {t['text']}; }}
-[data-testid="stSidebar"] {{ background: {t['card']}; border-inline-start: 1px solid {t['border']}; overflow: hidden; }}
-/* RTL fix: when the sidebar is collapsed its right-aligned text used to spill onto the main area */
+[data-testid="stSidebar"] {{ background: {t['card']}; overflow: hidden; border: none !important; box-shadow: none !important; }}
+/* collapsed sidebar: nothing may spill or leave a line on the main area */
+[data-testid="stSidebar"][aria-expanded="false"] {{ border: none !important; box-shadow: none !important; background: transparent; }}
 [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarContent"],
 [data-testid="stSidebar"][aria-expanded="false"] [data-testid="stSidebarUserContent"] {{ visibility: hidden; }}
 [data-testid="stHeader"] {{ background: transparent; }}
 /* product look: no Deploy button, no Streamlit main menu */
 [data-testid="stAppDeployButton"], [data-testid="stMainMenu"], #MainMenu {{ display: none !important; }}
-/* cards */
-[data-testid="stVerticalBlockBorderWrapper"]:has(> div > [data-testid="stVerticalBlock"]),
-div[data-testid="stExpander"] details, [data-testid="stMetric"], [data-testid="stStatusWidget"] {{
-  background: {t['card']}; border-color: {t['border']} !important; border-radius: 14px;
+/* every card / rectangle: one uniform surface, slightly lighter than the page */
+[data-testid="stVerticalBlockBorderWrapper"], [data-testid="stExpander"] details, [data-testid="stExpander"] summary,
+[data-testid="stMetric"], [data-testid="stStatusWidget"], [data-testid="stTable"] {{
+  background: {t['card']} !important; border-color: {t['border']} !important; border-radius: 14px;
 }}
 [data-testid="stMetric"] {{ padding: 12px 14px; }}
 [data-testid="stMetricLabel"] p {{ color: {t['muted']}; }}
-div[data-testid="stExpander"] summary {{ background: {t['card']}; border-radius: 14px; }}
+/* small metric cards inside the manager report: text must fit, never truncate */
+.st-key-mgr_metrics [data-testid="stMetricValue"] {{ font-size: 1.05rem !important; }}
+.st-key-mgr_metrics [data-testid="stMetricValue"] *, .st-key-mgr_metrics [data-testid="stMetricDelta"] * {{
+  white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }}
+.st-key-mgr_metrics [data-testid="stMetricDelta"] {{ font-size: 0.75rem !important; }}
 .stButton button[kind="primary"] {{ background: {t['accent']}; border-color: {t['accent']}; color: #04121a; font-weight: 600; }}
 .stButton button[kind="primary"]:hover {{ filter: brightness(1.1); }}
 h1, h2, h3, h4, h5, h6 {{ color: {t['text']}; }}
-.st-key-notif_card, .st-key-notif_head, .st-key-notif_week {{ background: {t['card2']} !important;
-  border-inline-start: 4px solid {t['accent']} !important; }}
-.evt-dot {{ display:inline-block; width:10px; height:10px; border-radius:50%; margin-inline-end:6px; vertical-align:middle; }}
+.st-key-notif_card, .st-key-notif_head, .st-key-notif_week {{ border-inline-start: 4px solid {t['accent']} !important; }}
 </style>"""
 
 

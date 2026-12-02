@@ -14,3 +14,4 @@ textColor = "#e6eefb"
 borderColor = "#22304a"
 baseRadius = "large"
 showWidgetBorder = true
+showSidebarBorder = false

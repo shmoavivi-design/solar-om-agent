@@ -1,13 +1,32 @@
-/* Right-to-left layout for the Hebrew UI. Plotly charts stay LTR inside. */
-.stApp, [data-testid="stSidebarUserContent"], .stMarkdown, .stAlert, table {
+/* Right-to-left for the whole Hebrew UI (main area + sidebar). Plotly charts and code stay LTR inside. */
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"], [data-testid="stSidebarUserContent"] {
   direction: rtl;
-  text-align: right;
 }
+/* text blocks: headings, markdown, captions, alerts, widget labels, tables */
+[data-testid="stHeading"], [data-testid="stHeading"] *, [data-testid="stMarkdownContainer"],
+[data-testid="stMarkdownContainer"] *, [data-testid="stCaptionContainer"], [data-testid="stText"],
+[data-testid="stWidgetLabel"], [data-testid="stWidgetLabel"] *, .stAlert, .stAlert *,
+[data-testid="stTable"], table, th, td, [data-testid="stExpander"] summary, [data-testid="stMetric"] * {
+  direction: rtl;
+  text-align: right !important;
+}
+/* lists: bullets hug the text on the right */
+[data-testid="stMarkdownContainer"] ul, [data-testid="stMarkdownContainer"] ol {
+  padding-inline-start: 1.1em; padding-left: 0; margin: 0.15em 0;
+}
+[data-testid="stMarkdownContainer"] li { margin: 0; padding: 0; }
+/* selection widgets: selectbox, segmented control / pills, toggles, checkboxes, feedback, text inputs */
+[data-baseweb="select"], [data-baseweb="select"] *, [data-testid="stSelectbox"], [data-testid="stToggle"],
+[data-testid="stCheckbox"], [data-testid="stFeedback"], [data-testid="stButtonGroup"], [data-testid="stTextInput"],
+[data-testid="stTextInput"] input, [role="radiogroup"], [data-testid="stMultiSelect"] {
+  direction: rtl; text-align: right;
+}
+[data-testid="stFeedback"] > div, [data-testid="stButtonGroup"] > div { justify-content: flex-start; }
 .js-plotly-plot, .js-plotly-plot * {
   direction: ltr;
-  text-align: left;
+  text-align: left !important;
 }
-code, pre {
+code, pre, [data-testid="stJson"], [data-testid="stJson"] * {
   direction: ltr;
-  text-align: left;
+  text-align: left !important;
 }

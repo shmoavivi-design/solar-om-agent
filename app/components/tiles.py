@@ -19,14 +19,13 @@ def render(tiles: dict[str, dict]) -> None:
 .inv-tile {{border-radius:12px; padding:8px 8px 7px; min-height:64px; box-shadow:0 0 0 1px {t['border']} inset;}}
 .inv-tile .id {{font-weight:800; font-size:1.05rem; letter-spacing:.2px;}}
 .inv-tile .model {{font-size:.72rem; font-weight:600; opacity:.75; margin-inline-start:5px;}}
-.inv-tile .lbl {{font-size:.8rem; font-weight:600; margin-top:3px; white-space:nowrap; overflow:hidden;
-                 text-overflow:ellipsis;}}
+.inv-tile .lbl {{font-size:.76rem; font-weight:600; margin-top:3px; line-height:1.15;}}
 </style>"""
     cells = []
     for inv, tile in tiles.items():
         s = STATUS[tile["state"]]
         model = "A" if int(inv.split("-")[1]) <= 12 else "B"
-        label = html.escape(tile.get("label") or LABEL[tile["state"]])
+        label = html.escape((tile.get("label") or LABEL[tile["state"]]).replace("הפסד ", ""))
         cells.append(f'<div class="inv-tile" style="background:{s["fill"]}; color:{s["text"]}" '
                      f'title="{inv}: {label}"><span class="id">{inv[4:]}</span><span class="model">{model}</span>'
                      f'<div class="lbl">{label}</div></div>')

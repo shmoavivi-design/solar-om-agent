@@ -11,6 +11,7 @@ from app.components.report_card import FAULT_HE
 from core.db import connect
 from core.urgency import LABELS_HE
 
+HISTORY_ROWS = 5
 STAGES = ["זוהה", "הקוד החליט", "הסוכן חקר", "ממתין לאישור", "טכנאי נשלח", "משוב"]
 DOT = {"open": ":red[●] פתוח", "in_progress": ":orange[●] בטיפול", "done": ":green[●] טופל", "info": ":gray[●] מידע"}
 DIAG_HE = {"inverter_trip": "ממיר נפל", "site_level": "בעיה משותפת לאתר", "curtailment": "הגבלת רשת",
@@ -46,24 +47,27 @@ def timeline(done_upto: int) -> None:
 
 
 def code_decision(case: dict | None, request: dict | None, watch: dict | None) -> None:
-    """'What the code decided (before the agent)': rule (small), floor, the code's reasons."""
+    """'What the code decided (before the agent)': rule (small), floor, the code's reasons — compact."""
+    lines = []
+    if case:
+        sub = f"כלל {case['rule']} · {DIAG_HE.get(case['diagnosis'], case['diagnosis'])}"
+        lines.append(f"רצפת דחיפות: **{LABELS_HE[case['urgency_floor']]}**")
+        lines += [f"• {why}" for why in case["urgency_reasons"]]
+    elif watch:
+        sub = "אף כלל לא מתאים · מעקב"
+        lines.append("• ירידה חלקית בממיר בודד, שום כלל ידוע לא מסביר אותה → **מעקב**, בלי טכנאי")
+        lines.append(f"• הפסד מצטבר **{watch['cumulative_loss_ils']:,.0f} / {config.WATCHLIST_AGENT_TRIGGER_ILS:,} ₪** "
+                     f"מאז {pd.Timestamp(watch['since_ts']):%d.%m %H:%M} ({watch['days_seen']} ימים)")
+        if request:
+            lines.append(f"• הסף נחצה → **הסוכן מופעל לחקירה**. רצפת דחיפות: **{LABELS_HE[request['urgency_floor']]}**")
+        else:
+            lines.append("• הסוכן יופעל רק כשההפסד יעבור את הסף — חקירה זולה, טכנאי לא")
+    else:
+        return
     with st.container(border=True):
         st.markdown("**:material/rule: מה הקוד החליט (לפני הסוכן)**")
-        if case:
-            st.caption(f"כלל {case['rule']} · {DIAG_HE.get(case['diagnosis'], case['diagnosis'])}")
-            st.markdown(f"רצפת דחיפות: **{LABELS_HE[case['urgency_floor']]}**")
-            for why in case["urgency_reasons"]:
-                st.markdown(f"- {why}")
-        elif watch:
-            st.caption("אף כלל לא מתאים · מעקב")
-            st.markdown(f"- ירידה חלקית בממיר בודד, שום כלל ידוע לא מסביר אותה → **מעקב**, בלי טכנאי")
-            st.markdown(f"- הפסד מצטבר **{watch['cumulative_loss_ils']:,.0f} / {config.WATCHLIST_AGENT_TRIGGER_ILS:,} ₪** "
-                        f"מאז {pd.Timestamp(watch['since_ts']):%d.%m %H:%M} ({watch['days_seen']} ימים)")
-            if request:
-                st.markdown(f"- הסף נחצה → **הסוכן מופעל לחקירה**. רצפת דחיפות: "
-                            f"**{LABELS_HE[request['urgency_floor']]}**")
-            else:
-                st.markdown("- הסוכן יופעל רק כשההפסד יעבור את הסף — חקירה זולה, טכנאי לא")
+        st.caption(sub)
+        st.markdown("  \n".join(lines))
 
 
 def event_header(title: str, state: str) -> None:
@@ -77,8 +81,7 @@ def history(now: str, exclude: set[str]) -> None:
     with connect(config.WORKING_DB, read_only=True) as conn:
         rows = conn.execute("SELECT id, inverter_id, detected_at, symptom, fault_type, status, closed_at, "
                             "root_cause_actual FROM incidents WHERE detected_at <= ? ORDER BY detected_at DESC "
-                            "LIMIT 12", (now,)).fetchall()
-    st.markdown("##### :material/history: היסטוריה")
+                            "LIMIT ?", (now, HISTORY_ROWS + len(exclude))).fetchall()
     lines = []
     for r in rows:
         if r["id"] in exclude:
@@ -87,4 +90,6 @@ def history(now: str, exclude: set[str]) -> None:
         what = r["root_cause_actual"] or SYMPTOM_HE.get(r["symptom"], r["symptom"])
         lines.append(f"{DOT[state]} &nbsp; {pd.Timestamp(r['detected_at']):%d.%m.%Y} · **{r['inverter_id'] or 'אתר'}** · "
                      f"{FAULT_HE.get(r['fault_type'], r['fault_type'])} — {what[:70]}")
-    st.markdown("  \n".join(lines))
+    with st.container(border=True):
+        st.markdown(f"**:material/history: היסטוריה** · {HISTORY_ROWS} האחרונות")
+        st.markdown("  \n".join(lines[:HISTORY_ROWS]))

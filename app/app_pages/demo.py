@@ -31,7 +31,8 @@ with st.sidebar:
     if choice != ss.scenario:
         ds.reset(choice)
         st.rerun()
-    st.markdown("\n".join(f"- {b}" for b in sc.get("bullets", [])))
+    with st.container(border=True):
+        st.markdown("\n".join(f"- {b}" for b in sc.get("bullets", [])))
     label, enabled = ds.next_label()
     st.button(label, key="btn_next", on_click=ds.advance, disabled=not enabled, type="primary", width="stretch",
               icon=":material/skip_next:")
@@ -56,7 +57,8 @@ def run_agent(kind: str, live) -> None:
             agent_panel.write_step(s)
 
     view = backup.run_with_fallback(kind, lambda: live(on_step), audit_db=config.WORKING_DB, demo_now=ss.now,
-                                    on_step=on_step, force_backup=ss.backup_mode, announce=False)
+                                    on_step=on_step, force_backup=ss.backup_mode, announce=False,
+                                    delay_s=0 if ss.get("instant_replay") else backup.REPLAY_DELAY_S)
     ds.store_agent(view)
     status.update(label=agent_panel.summary_label(view), expanded=False,
                   state="complete" if view["status"] != "failed" else "error")
@@ -89,10 +91,11 @@ states = [t["state"] for t in res["tiles"].values()]
 with connect(config.WORKING_DB, read_only=True) as conn:
     site_mw = conn.execute("SELECT SUM(ac_kw) / 1000 FROM readings WHERE ts = ?", (ss.now,)).fetchone()[0] or 0
 kpi = st.container(horizontal=True)
-kpi.metric("ממירים תקינים", f"{states.count('ok')}/{len(states)}", border=True, icon=":material/check_circle:")
+healthy = states.count("ok") + states.count("curtailed")       # curtailed inverters are healthy, just capped
+kpi.metric("ממירים תקינים", f"{healthy}/{len(states)}", border=True, icon=":material/check_circle:")
 kpi.metric("תקלות", states.count("fault"), border=True, icon=":material/error:")
 kpi.metric("במעקב", states.count("watch"), border=True, icon=":material/visibility:")
-kpi.metric("ייצור האתר עכשיו", f"{site_mw:,.1f} MW", border=True, icon=":material/solar_power:")
+kpi.metric("ייצור האתר עכשיו (MW)", f"{site_mw:,.1f}", border=True, icon=":material/solar_power:")
 
 for a in res["alerts"]:
     ALERT[a["level"]](a["text"], icon=ALERT_ICON[a["level"]])
@@ -109,8 +112,10 @@ elif res["watchlist"]:
 cur = sc.get("curtailment")
 cap = (config.INVERTER_AC_KW * cur["limit_pct"] / 100,
        (f"{sc['date']} {cur['start']}", f"{sc['date']} {cur['end']}")) if cur else (None, None)
-st.plotly_chart(charts.production_chart(ss.now, focus, days=max(1, watch_days), shade_loss=bool(res["watchlist"]) or
-                                        bool(ss.request and ss.request["mode"] == "investigation"),
+shade = bool(res["watchlist"]) or bool(ss.request and ss.request["mode"] == "investigation")
+# Scenario 3: only INV-07 vs. its model median, daytime, zoomed — the 7.5% dip must be obvious.
+st.plotly_chart(charts.production_chart(ss.now, focus, days=max(1, watch_days), shade_loss=shade, context=not shade,
+                                        hours=(9, 17) if shade else (5, 20), zoom=shade,
                                         cap_kw=cap[0], cap_window=cap[1]),
                 config={"displayModeBar": False},
                 alt=f"ייצור כל הממירים עד {now:%H:%M}" + (f", {focus} מודגש מול חציון הדגם" if focus else ""))

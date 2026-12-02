@@ -57,7 +57,7 @@ def manager_report(view: dict, now: str) -> None:
     with st.expander(":material/description: דוח לפרויקטור", expanded=False):
         _badges(view, st.container(horizontal=True))
         st.markdown(f"**סיבה משוערת:** {r['probable_cause']}")
-        cols = st.columns(3)
+        cols = st.container(key="mgr_metrics").columns(3)
         cols[0].metric("סוג תקלה", FAULT_HE[r["fault_type"]], border=True)
         cols[1].metric("ביטחון", CONF_HE[r["confidence"]], border=True)
         cols[2].metric("דחיפות", LABELS_HE[r["recommended_urgency"]], border=True,
@@ -77,8 +77,10 @@ def manager_report(view: dict, now: str) -> None:
         st.markdown(f"###### {r['inverter_id']} מול חציון הדגם שלו")
         since = req.get("since_ts") or req.get("since") or now
         days = (pd.Timestamp(now).normalize() - pd.Timestamp(since).normalize()).days + 1
+        inv_mode = req["mode"] == "investigation"
         st.plotly_chart(charts.production_chart(now, r["inverter_id"], days=max(1, days), context=False,
-                                                shade_loss=req["mode"] == "investigation", height=240),
+                                                shade_loss=inv_mode, height=240, zoom=inv_mode,
+                                                hours=(9, 17) if inv_mode else (5, 20)),
                         config={"displayModeBar": False}, key=f"mgr_chart_{r['inverter_id']}",
                         alt=f"{r['inverter_id']} מול חציון הדגם, מחושב בקוד")
         st.caption(":material/calculate: הגרף מחושב בקוד מנתוני הייצור — לא ע\"י הסוכן.")

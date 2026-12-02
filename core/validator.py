@@ -295,16 +295,27 @@ def substitute(text: str, metrics: dict) -> str:
     return "".join(out)
 
 
+URGENCY_CODE = re.compile(r"[`'\"]?(?<![A-Za-z_])(now|next_business_day|planned_visit)(?![A-Za-z_])[`'\"]?")
+URGENCY_HE = {"now": "עכשיו", "next_business_day": "יום העבודה הבא", "planned_visit": "ביקור מתוכנן"}
+
+
+def hebrew_urgency(text: str) -> str:
+    """User-facing text always names urgency levels in Hebrew, even if the agent wrote the code."""
+    return URGENCY_CODE.sub(lambda m: URGENCY_HE[m.group(1)], text)
+
+
 def render(obj, metrics: dict):
-    """Deep-copy a validated result (pydantic model / dict / list / str) with metric values substituted."""
+    """Deep-copy a validated result (pydantic model / dict / list / str) with metric values substituted
+    and urgency codes in free text shown in Hebrew."""
     if hasattr(obj, "model_dump"):
         obj = obj.model_dump()
     if isinstance(obj, str):
-        return substitute(obj, metrics)
+        return hebrew_urgency(substitute(obj, metrics))
     if isinstance(obj, list):
         return [render(x, metrics) for x in obj]
     if isinstance(obj, dict):
-        return {k: (v if k in ("source_id", "source_type", "key") else render(v, metrics)) for k, v in obj.items()}
+        keep = ("source_id", "source_type", "key", "recommended_urgency", "mode", "fault_type", "confidence", "kind")
+        return {k: (v if k in keep else render(v, metrics)) for k, v in obj.items()}
     return obj
 
 

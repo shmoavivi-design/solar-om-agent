@@ -48,6 +48,20 @@ def ensure_state() -> None:
     if "scenario" not in st.session_state:
         st.session_state.backup_mode = False
         reset(ENABLED_SCENARIOS[0])
+        _jump_from_url()
+
+
+def _jump_from_url() -> None:
+    """Dev aid for screenshots (README, visual checks): ?s=3&steps=4 opens scenario 3 after 4 'next' steps,
+    in backup mode with no replay delay, so no live agent run is spent. Not part of the presentation."""
+    q = st.query_params
+    if "s" not in q:
+        return
+    ss = st.session_state
+    ss.backup_mode, ss.instant_replay = True, True
+    reset(f"scenario_{q['s']}")
+    for _ in range(int(q.get("steps", 0))):
+        advance()
 
 
 def next_item() -> str | None:

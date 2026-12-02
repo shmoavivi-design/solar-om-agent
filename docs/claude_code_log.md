@@ -215,3 +215,16 @@ The conclusions were identical in all 6 runs, so the prompt didn't need strength
   - A curtailment is a neutral info event: "נרשם, לא תקלה".
   - Below the thread, a static history of past incidents.
 - Checked via the agent API on all 4 scenarios (backup mode): no exceptions, and back → forward doesn't rerun the agent.
+
+### Stage 5 — round 3 fixes + part D (2026-12-02)
+- **First real look at the UI:** headless Chrome via Playwright (a scratch venv; `?s=<n>&steps=<k>` URL hook opens a scenario after k steps in backup mode with instant replay — also for README screenshots). Before that every check was structural (agent API), and these screenshots caught things the structural checks could not:
+  1. A component file with a broken string (a literal newline inserted by a scripted edit) — the whole page showed a SyntaxError while all 57 tests passed. Fix + new `tests/test_app.py` that compiles/imports every UI module.
+  2. "MW 53.3": RTL reorders number + unit → the unit moved to the card label.
+  3. The watch tile label was cut off → shorter label ("539/500 ₪") that may wrap.
+  4. Scenario 3's 7.5% dip was hidden by the grey context lines → for scenario 3 the chart shows only INV-07 vs. the model-A median, daytime 9–17, y axis not from 0, loss area shaded.
+  5. The loss fill smeared triangles across the night gaps → drawn as one closed shape per day.
+- Developer's round-3 notes: RTL everywhere (`app/rtl.css`: headings, markdown, captions, widget labels, selects, toggles, feedback, tables); the audit log is now an HTML table (`st.table`, RTL) + a selectbox for a row's full JSON (the canvas `st.dataframe` can't be RTL); one uniform card surface; sidebar scenario bullets in a box; history = last 5 rows in a box; compact "what the code decided"; smaller text in the report's metric cards so nothing truncates; no vertical line when the sidebar is collapsed.
+- Urgency codes in displayed text are always Hebrew: `validator.render()` → `hebrew_urgency()` (display-only, so no prompt change, no re-run, backups unchanged). Pitfall: a scripted edit turned `\b` into a backspace character in the regex; the new test caught it.
+- Documented in SPEC + README: sidebar / next-previous / scenario picker stand in for the clock; "run agent" is only for the demo (real system: automatic); backup toggle is a presentation aid; the real human actions are approval and feedback.
+- **Part D:** scenarios 2 and 3 verified against SPEC §13 on screenshots: scenario 2 — all tiles grey, cap line, blue alert, grey info event "נרשם, לא תקלה", 14:30 summary 27.9 MWh ≈ 5,014 ₪; healthy-inverters KPI counts curtailed inverters as healthy. Scenario 3 — yellow tile 233 → 391 → 539/500 ₪, zoomed shaded dip, agent only on 17.7, manager report "floor: planned visit → agent raised to next business day".
+- Tests: 79 (+22 UI compile/import, Hebrew urgency).

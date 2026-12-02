@@ -95,6 +95,14 @@ python -m venv .venv
 
 The `claude` binary is found automatically (env `CLAUDE_BIN` → `PATH` → VS Code extension bundle). Each run is saved to `runs/` (event stream + validated result).
 
+## What is there only for the presentation
+
+The sidebar, the scenario picker, and **"next / previous step"** stand in for the clock. A real deployment would have the scanner run continuously on live time.
+
+The **"run the investigation agent"** button exists only to make the moment visible in a demo. In a real deployment the agent runs automatically as soon as the code decides an investigation or briefing is needed (`agent_requests` from `core/pipeline.py`). The backup-mode toggle is also a presentation aid.
+
+The genuine human actions are **approving a technician dispatch** and **giving feedback**.
+
 ## Simulation notice
 
 This is a **simulation** built for a demo:
