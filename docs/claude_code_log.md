@@ -291,3 +291,9 @@ The conclusions were identical in all 6 runs, so the prompt didn't need strength
 - **No scrolling:** the architecture page measured 906 px at 1500×860 — Streamlit's 10 rem bottom padding, not the content. Bottom padding is now 2 rem on every page; both tabs measure 860/860.
 - Screenshot script: tab pages now wait for their content (the data tab's first table renders late on a cold session; a 4 s wait caught an empty skeleton).
 - Checked: two full rehearsals 1→4 in backup mode (34 steps each, no problems); all screenshots retaken. Tests: 108 (+ handled row shows "טופל").
+
+### Last tabs round (2026-12-02, night)
+- Target: both tabs fit an 800 px high window. Removed the cards' fixed 600 px minimum height and tightened type and spacing (card titles 1.3 rem, body ≈1 rem). Measured with Playwright: architecture ends at y≈460, how-I-worked at y≈593, no scrolling at 1500×800 and 1880×800. Screenshots at both sizes in `docs/screenshots/tab_3_architecture_*`, `tab_4_how_i_worked_*`.
+- Architecture: "הנחה:" (bold) lead + small heading "מה כואב?" over the three people; infrastructure tags merged into "מחבר קיים / לבנות חדש" + a line "אבטחת מידע: גישה מינימלית · קריאה בלבד · בידוד · כל קריאה נרשמת"; building the app: audit log moved into "שמירה על הסוכן", third line "מערכת לומדת: משוב מהשטח · לקחים באישור אדם".
+- How I worked: "שליש אפיון · שליש מימוש · שליש בדיקות"; job-search card and the middle question card reworded.
+- Checked: rehearsal 1→4 in backup mode (no problems), 108 tests.

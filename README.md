@@ -17,8 +17,8 @@ Every step of every scenario (backup mode) and every tab is in [`docs/screenshot
 | **Scenario 3, hot-hours drop:** INV-07 (strong line) vs. its model median (dashed) and every other inverter (faint); the watchlist ₪ counter crosses 500 ₪ and the agent investigates | ![Scenario 3](docs/screenshots/s3_4_agent_investigation.png) |
 | **Scenario 4, weekly report:** the sent alert to the department head (with the project manager's note) and the report notice; the report itself opens from one collapsed row | ![Weekly report](docs/screenshots/s4_3_report_open.png) |
 | **Data sources:** every store the agents read, the real system it stands for, and the tool that reads it | ![Data sources](docs/screenshots/tab_2_data_sources.png) |
-| **Architecture and order of work:** understanding needs (three people and their questions) → mapping → infrastructure → building the app | ![Architecture](docs/screenshots/tab_3_architecture.png) |
-| **How I worked:** the process, the time split, lessons from earlier projects, and the questions that changed the direction | ![How I worked](docs/screenshots/tab_4_how_i_worked.png) |
+| **Architecture and order of work:** understanding needs (three people and their questions) → mapping → infrastructure → building the app | ![Architecture](docs/screenshots/tab_3_architecture_1500x800.png) |
+| **How I worked:** the process, the time split, lessons from earlier projects, and the questions that changed the direction | ![How I worked](docs/screenshots/tab_4_how_i_worked_1500x800.png) |
 
 ---
 
