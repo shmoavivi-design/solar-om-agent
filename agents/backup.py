@@ -105,9 +105,10 @@ def _steps_from_events(path: Path) -> list[dict]:
     return collected
 
 
-def replay(kind: str, on_step: Callable[[dict], None] | None = None, delay_s: float = REPLAY_DELAY_S) -> dict:
+def replay(kind: str, on_step: Callable[[dict], None] | None = None, delay_s: float = REPLAY_DELAY_S,
+           announce: bool = True) -> dict:
     view_ = load(kind)
-    if on_step:
+    if on_step and announce:
         on_step(dict(kind="info", text="▶ ריצה שמורה (מצב גיבוי) — לא ריצה חיה"))
         for s in view_["steps"]:
             time.sleep(delay_s)
@@ -126,8 +127,9 @@ def view(outcome, kind: str) -> dict:
 
 def run_with_fallback(kind: str, live: Callable[[], object], *, audit_db: Path | str | None = None,
                       demo_now: str = "", on_step: Callable[[dict], None] | None = None,
-                      force_backup: bool = False, delay_s: float = REPLAY_DELAY_S) -> dict:
-    """Run live; on any failure to run (not a validator rejection) replay the saved run instead."""
+                      force_backup: bool = False, delay_s: float = REPLAY_DELAY_S, announce: bool = True) -> dict:
+    """Run live; on any failure to run (not a validator rejection) replay the saved run instead.
+    announce=False keeps the switch to the saved run off the screen (the demo UI); it is always audited."""
     reason = "backup mode selected" if force_backup else None
     if not force_backup:
         try:
@@ -143,8 +145,8 @@ def run_with_fallback(kind: str, live: Callable[[], object], *, audit_db: Path |
         with connect(audit_db) as conn:
             audit.log(conn, demo_now, "investigator" if kind != "weekly" else "weekly", "fallback_to_backup",
                       dict(kind=kind, reason=reason))
-    if on_step and not force_backup:
+    if on_step and announce and not force_backup:
         on_step(dict(kind="info", text=f"הסוכן החי לא זמין ({reason[:80]}) — עובר לריצה השמורה"))
-    v = replay(kind, on_step, delay_s)
+    v = replay(kind, on_step, delay_s, announce=announce)
     v["fallback_reason"] = reason
     return v

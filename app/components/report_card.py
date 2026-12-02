@@ -13,7 +13,7 @@ from app.components import charts
 from core.urgency import LABELS_HE, rank
 
 FAULT_HE = {"insulation": "תקלת בידוד", "cooling": "בעיית קירור", "soiling": "אבק", "sensor": "חיישן", "grid": "רשת",
-            "comms": "תקשורת", "hardware": "חומרה", "unknown": "לא ידוע"}
+            "comms": "תקשורת", "hardware": "חומרה", "unknown": "לא ידוע", "overtemp": "התחממות"}
 CONF_HE = {"low": "נמוך", "medium": "בינוני", "high": "גבוה"}
 SRC_HE = {"incident": "תקלה", "manual": "מדריך יצרן", "weather": "מזג אוויר", "cleaning": "ניקוי", "lesson": "לקח",
           "readings": "נתוני ייצור", "inverter_info": "פרטי ממיר", "curtailment": "הוראת הגבלה"}
@@ -25,8 +25,6 @@ URG_ICON = {"now": ":material/notification_important:", "next_business_day": ":m
 
 def _badges(view: dict, row) -> None:
     row.badge("פרשנות AI", icon=":material/auto_awesome:", color="violet")
-    if view.get("source") == "backup":
-        row.badge("ריצה שמורה", icon=":material/history:", color="gray")
     if view["status"] == "unverified":
         row.badge("לא אומת", icon=":material/warning:", color="orange")
     else:
@@ -37,12 +35,18 @@ def notification(view: dict, now: str) -> None:
     """1. The alert the project manager would get on the phone / by email (simulated)."""
     r = view["rendered"]
     t = pd.Timestamp(now)
-    with st.container(border=True, key="notif_card"):
-        top = st.container(horizontal=True, vertical_alignment="center")
-        top.markdown(f"**:material/smartphone: התראה לפרויקטור** · {t:%H:%M}")
-        top.badge("מדומה — שליחה אמיתית היא צעד הבא", icon=":material/science:", color="gray")
-        st.markdown(f"{URG_ICON[r['recommended_urgency']]} **{r['inverter_id']} · {FAULT_HE[r['fault_type']]} · "
-                    f"דחיפות: {LABELS_HE[r['recommended_urgency']]}**  \n{r['alert_headline']}")
+    sent_card("notif_card", "התראה לפרויקטור", t,
+              f"{URG_ICON[r['recommended_urgency']]} **{r['inverter_id']} · {FAULT_HE[r['fault_type']]} · "
+              f"דחיפות: {LABELS_HE[r['recommended_urgency']]}**  \n{r['alert_headline']}")
+
+
+def sent_card(key: str, title: str, t: pd.Timestamp, body: str) -> None:
+    """A message 'sent' to a person (phone / email): the manager alert, the escalation to the department
+    head, the weekly-report notice. Same look for all three."""
+    with st.container(border=True, key=key):
+        st.markdown(f"**:material/smartphone: {title}** · {t:%H:%M}")
+        st.caption("בהדגמה ההודעה לא נשלחת בפועל")
+        st.markdown(body)
 
 
 def manager_report(view: dict, now: str) -> None:

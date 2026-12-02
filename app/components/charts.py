@@ -51,6 +51,7 @@ def production_chart(now: str, focus: str | None, days: int = 1, shade_loss: boo
                                  line=dict(color=MEDIAN, width=2, dash="dash"), connectgaps=False,
                                  hovertemplate="%{y:,.0f} kW<extra>חציון הדגם</extra>"))
         fig.add_trace(go.Scatter(x=wide.index, y=wide[focus], mode="lines", name=focus, connectgaps=False,
+                                 showlegend=False,      # named on hover; the colour already sets it apart
                                  line=dict(color=FOCUS, width=2.5),
                                  fill="tonexty" if shade_loss else None, fillcolor=LOSS_FILL,
                                  hovertemplate="%{y:,.0f} kW<extra>" + focus + "</extra>"))

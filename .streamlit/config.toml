@@ -1,13 +1,16 @@
 [browser]
 gatherUsageStats = false
 
-# Shared dark base for every design set (app/theme.py adds the set's surfaces and accent).
+[client]
+toolbarMode = "minimal"
+
+# Design "midnight · cyan" (app/theme.py adds card surfaces on top).
 [theme]
 base = "dark"
-primaryColor = "#8b7cf6"
-backgroundColor = "#0b0b0f"
-secondaryBackgroundColor = "#16161d"
-textColor = "#ececf1"
-borderColor = "#2a2a35"
+primaryColor = "#22d3ee"
+backgroundColor = "#070d17"
+secondaryBackgroundColor = "#0f1828"
+textColor = "#e6eefb"
+borderColor = "#22304a"
 baseRadius = "large"
 showWidgetBorder = true

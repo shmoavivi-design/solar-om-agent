@@ -26,8 +26,7 @@ def write_step(s: dict) -> None:
 def summary_label(view: dict) -> str:
     tools = sum(1 for s in view["steps"] if s["kind"] == "tool")
     verdict = {"validated": "הבודק ✓ אומת", "unverified": "הבודק: לא אומת", "failed": "נכשל"}[view["status"]]
-    src = " · ריצה שמורה" if view.get("source") == "backup" else ""
-    return f"הסוכן סיים — {tools} קריאות לכלים · {verdict}{src}"
+    return f"הסוכן סיים — {tools} קריאות לכלים · {verdict}"
 
 
 def render_done(view: dict) -> None:

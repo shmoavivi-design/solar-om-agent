@@ -197,3 +197,21 @@ The conclusions were identical in all 6 runs, so the prompt didn't need strength
 - Tiles use full bright status fills (green / yellow / red / grey, same in every set) with dark or white text and a text label. No accent colour is a status colour.
 - KPI cards on top: healthy, faults, watching, site output now.
 - Charts on the dark surface: transparent background, the set's gridlines, dark-step palette; multi-day charts skip the nights.
+
+### Stage 5 — round 2 of the developer's review (2026-12-02)
+- Design: the developer chose **midnight · cyan**. Applied in `config.toml` + `app/theme.py`, and the switch was removed. Streamlit's Deploy button and main menu are hidden (`toolbarMode = "minimal"` + CSS) so the screen looks like a product.
+- Scenario 1 fixes:
+  - The alert card says "התראה לפרויקטור" with a small grey "בהדגמה ההודעה לא נשלחת בפועל". The same card is reused for the weekly escalations.
+  - Backup mode is invisible on screen (only the sidebar toggle). `run_with_fallback(announce=False)` replays without announcing, and the fallback is still written to the audit log.
+  - The rule card is titled "מה הקוד החליט (לפני הסוכן)", with the rule shown small.
+  - The focus inverter is no longer in the chart legend (it's named on hover).
+- Sidebar:
+  - Scenario 4 (weekly report) is in the scenario list, so the whole presentation runs from the sidebar and no separate weekly tab is needed.
+  - "הצעד הקודם" restores the snapshot taken before the last step. The agent result is cached per scenario, so stepping back and forward shows the saved result and never runs the agent twice.
+  - Bullet descriptions per scenario.
+  - **RTL bug** (text spilling onto the main area when the sidebar is collapsed): RTL is now scoped to the sidebar *content*, and the content is hidden when the sidebar is `aria-expanded="false"`.
+- Event board:
+  - The current event is one thread with a status timeline (detected → code decided → agent investigated → awaiting approval → technician sent → feedback), a status dot (red open / yellow in progress / green done), the code's decision, the agent's live steps, the alert, the collapsed manager report, the collapsed technician brief, approval and feedback. Approval only records an incident + audit row.
+  - A curtailment is a neutral info event: "נרשם, לא תקלה".
+  - Below the thread, a static history of past incidents.
+- Checked via the agent API on all 4 scenarios (backup mode): no exceptions, and back → forward doesn't rerun the agent.

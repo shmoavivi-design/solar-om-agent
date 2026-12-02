@@ -12,9 +12,6 @@ st.html(f"<style>{(Path(__file__).parent / 'rtl.css').read_text(encoding='utf-8'
 
 from app import theme  # noqa: E402
 
-with st.sidebar:   # temporary: lets the developer compare design sets in the browser, then pick one
-    st.segmented_control("ערכת עיצוב", list(theme.THEMES), default=theme.DEFAULT, key="theme_name",
-                         required=True)
 theme.apply()
 
 pages = [
