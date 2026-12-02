@@ -91,8 +91,7 @@
 - Windows: ב-Python עם `-I` כתוב `sys.stdout.reconfigure(encoding="utf-8")` להדפסת עברית. החלפות טקסט עם `\n` בתוך heredoc נכשלות. במקרה כזה, להשתמש בכלי Edit.
 
 **לראות את המסך בעיניים (צילום headless):** Chrome מותקן ב-`C:\Program Files\Google\Chrome\Application\chrome.exe`. Playwright הותקן ב-venv זמני בתיקיית ה-scratchpad (עלול להימחק — `python -m venv pwenv && pwenv/Scripts/pip install playwright`, ואז `chromium.launch(executable_path=<chrome>)`). חובה לחכות ל-`.js-plotly-plot .main-svg` לפני הצילום, ולקבוע viewport גבוה (הגלילה של Streamlit פנימית, `full_page` לא מספיק). **פרמטר כתובת לצילומים:** `http://localhost:8501/?s=3&steps=3` — פותח תרחיש 3 אחרי 3 צעדים, במצב גיבוי, בלי השהיות (לא מבזבז ריצה חיה). הצילומים תפסו באגים שהבדיקה המבנית לא תפסה — לצלם אחרי כל שינוי בממשק.
-- **עריכות עם סקריפט:** החלפת טקסט שמכיל `
-` או `` דרך heredoc כבר הכניסה פעמיים תווים שבורים לקוד (שורה חדשה אמיתית, backspace). להשתמש בכלי Edit לשורות כאלה.
+- **עריכות עם סקריפט:** החלפת טקסט שמכיל `\n` או `\b` דרך heredoc כבר הכניסה כמה פעמים תווים שבורים לקוד (שורה חדשה אמיתית, backspace). לשורות כאלה להשתמש בכלי Edit, או לבנות את התו עם chr(92).
 
 **איך מאמתים ממשק בלי דפדפן:**
 ```
