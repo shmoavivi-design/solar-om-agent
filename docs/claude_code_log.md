@@ -160,3 +160,8 @@ The conclusions were identical in all 6 runs, so the prompt didn't need strength
 4. FYI: the claude sign-in expires 4–7.12. The interview is 3.12, so don't log out before then.
 
 **First step tomorrow:** show the developer the three reports (`docs/sample_reports.md`, in readable Hebrew), settle decisions 1–3, then build stage 5 together: the demo tab (3 scenarios, tiles, day chart with INV-07 vs. model median shaded, alerts, live agent panel, report card, approve/feedback, audit panel, backup toggle) + the architecture tab.
+
+## Decisions (developer, 2026-12-02 morning)
+1. `--json-schema` / `StructuredOutput`: **not used**. Isolation stays strict (only `mcp__solar__*`).
+2. Numbers written as words: **accepted as a known limitation**, documented in SPEC §10.
+3. Model-B degradation: **kept as an estimate** with the agent's caveat (SPEC §9.2).
