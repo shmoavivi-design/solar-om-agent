@@ -17,5 +17,7 @@ theme.apply()
 pages = [
     st.Page(Path(__file__).parent / "app_pages" / "demo.py", title="הדגמה חיה", icon=":material/play_circle:",
             default=True),
+    st.Page(Path(__file__).parent / "app_pages" / "data_sources.py", title="מקורות נתונים",
+            icon=":material/database:", url_path="data"),
 ]
 st.navigation(pages, position="top").run()

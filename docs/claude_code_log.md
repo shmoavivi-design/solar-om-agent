@@ -235,3 +235,6 @@ The conclusions were identical in all 6 runs, so the prompt didn't need strength
 - **Duplicate audit rows fixed:** each checkpoint's pipeline result is cached per scenario (`step_cache`), so back → forward never re-runs a step. Verified: one scanner row for 14.7 12:00 after back + forward.
 - Audit log: collapsed `st.expander`, Hebrew component/action names, checkbox on the right (one row at a time) to show the full JSON, and backup-mode rows hidden (they stay in the DB).
 - Sidebar scenario bullets in small text. Scenario 3 chart: the other inverters are back as faint thin lines behind INV-07, the median and a more opaque loss area. The disabled primary button now looks disabled.
+
+### Stage 5 — round 4, part 2: "Data sources" tab (2026-12-02)
+- New page `app/app_pages/data_sources.py` (`/data`) with one sub-tab per store and a plain RTL table in each: production readings (a sample around the INV-14 trip; the count of all readings is shown), incidents + technician notes, assets & warranty, manufacturer manual, weather, grid curtailment orders, cleanings, feedback & lessons. Each tab has a one-line caption naming the real system it stands for (monitoring platform, CMMS, asset registry, manufacturer documents, weather API, grid operator, maintenance log, the system's organizational memory) and the agent tool that reads it.
