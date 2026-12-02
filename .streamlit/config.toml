@@ -1,2 +1,13 @@
 [browser]
 gatherUsageStats = false
+
+# Shared dark base for every design set (app/theme.py adds the set's surfaces and accent).
+[theme]
+base = "dark"
+primaryColor = "#8b7cf6"
+backgroundColor = "#0b0b0f"
+secondaryBackgroundColor = "#16161d"
+textColor = "#ececf1"
+borderColor = "#2a2a35"
+baseRadius = "large"
+showWidgetBorder = true

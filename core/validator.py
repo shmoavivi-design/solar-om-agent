@@ -10,6 +10,7 @@ Investigation checks:
   5. required tool — get_incident_history was called
   6. numbers       — no free digits: only {metric_key} (must exist), identifiers, model names, dates of
                      cited records, and values copied verbatim from a cited manual section
+  7. tech brief    — 3–5 items (the technician's first-time-fix brief stays short and specific)
 Weekly checks: structure (5 distinct sections), metric keys exist, no free digits, every proposed lesson
 rests on >= 2 existing incidents whose feedback corrected the agent to the same actual cause.
 """
@@ -21,7 +22,7 @@ from dataclasses import dataclass, field
 
 from pydantic import ValidationError
 
-from agents.schemas import InvestigationResult, WeeklyReport
+from agents.schemas import BRIEF_MAX, BRIEF_MIN, InvestigationResult, WeeklyReport
 from core import metrics as metrics_mod
 from core import urgency
 
@@ -125,10 +126,10 @@ def _free_numbers(text: str, metric_keys: set[str], allowed_dates: set[str], all
 
 
 def _texts(r: InvestigationResult) -> list[tuple[str, str]]:
-    items = [("probable_cause", r.probable_cause), ("urgency_reason", r.urgency_reason),
-             ("summary_for_manager", r.summary_for_manager)]
+    items = [("alert_headline", r.alert_headline), ("probable_cause", r.probable_cause),
+             ("urgency_reason", r.urgency_reason), ("summary_for_manager", r.summary_for_manager)]
     items += [(f"evidence[{i}].text", e.text) for i, e in enumerate(r.evidence)]
-    items += [(f"field_checklist[{i}]", s) for i, s in enumerate(r.field_checklist)]
+    items += [(f"technician_brief[{i}]", b.text) for i, b in enumerate(r.technician_brief)]
     if r.warranty_note:
         items.append(("warranty_note", r.warranty_note))
     return items
@@ -194,6 +195,12 @@ def validate_investigation(conn, raw: dict | None, *, request: dict, metrics: di
     checks["required_tool"] = used
     if not used:
         errors.append("כלי חובה: get_incident_history לא נקרא לפני האבחנה")
+
+    # 7. technician brief: 3–5 items (first-time fix: specific, not a generic checklist)
+    n = len(r.technician_brief)
+    checks["technician_brief"] = BRIEF_MIN <= n <= BRIEF_MAX
+    if not checks["technician_brief"]:
+        errors.append(f"תדריך לטכנאי: {n} נקודות — נדרשות {BRIEF_MIN} עד {BRIEF_MAX}, רק מה שספציפי לתקלה הזו")
 
     # 6. numbers
     model_names = [row[0] for row in conn.execute("SELECT DISTINCT model_name FROM inverters")]

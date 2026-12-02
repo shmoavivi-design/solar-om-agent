@@ -180,3 +180,20 @@ The conclusions were identical in all 6 runs, so the prompt didn't need strength
 - Only scenario 1 is enabled (`ENABLED_SCENARIOS`). Scenarios 2–3 come after the developer approves the general look.
 
 **Caught:** Streamlit didn't reload an edited helper module (`app/demo_state.py`) on a running server, which caused an `AttributeError` on new session state. Restarting fixed it. Remember this during the live demo rehearsal: restart after code changes.
+
+### Stage 5 — developer review of scenario 1 (2026-12-02)
+
+**Part A: three audiences after the agent (developer's call)**
+- Schema: `field_checklist` → `technician_brief: list[{kind: bring|check, text}]` + `alert_headline`. The manager part and the technician part are now separate.
+- Prompt: the brief's goal is a **first-time fix** (arrive with the right equipment and parts). 3–5 items, specific to this fault, no generic safety boilerplate. **Validator check 7:** a brief with fewer than 3 or more than 5 items is rejected. The numbers rule covers the brief too.
+- UI:
+  1. A simulated phone/email notification card ("simulated — real sending is the next step").
+  2. A collapsed "report for the project manager" with a **code-computed** chart of the inverter vs. its model median over the relevant period.
+  3. A collapsed "technician brief".
+- Live re-runs: scenario 1 → insulation / now / 5 items, and scenario 3 → cooling / next_business_day / 5 items. **Both validated on the 1st attempt.** The briefs were specific: megger per B-E031, "don't reconnect", INC-0027 not related; the INC-0024 fan, the INC-0033 filters, a spare fan for SunVert A-2500. Backups were regenerated in the new format.
+
+**Part B: dark design sets** (time-boxed at 20 min)
+- `.streamlit/config.toml` gives the shared dark base. `app/theme.py` has 3 sets (graphite·violet, midnight·cyan, charcoal·pink) as a CSS layer, because Streamlit can't switch config themes at runtime and the developer asked to compare them live. There's a temporary switch in the sidebar.
+- Tiles use full bright status fills (green / yellow / red / grey, same in every set) with dark or white text and a text label. No accent colour is a status colour.
+- KPI cards on top: healthy, faults, watching, site output now.
+- Charts on the dark surface: transparent background, the set's gridlines, dark-step palette; multi-day charts skip the nights.

@@ -73,14 +73,14 @@ def build_prompt(conn, request: dict, metrics: dict, floor: str, floor_reasons: 
 
 
 def _schema_hint() -> dict:
-    return {"mode": "briefing|investigation", "inverter_id": "INV-..", "probable_cause": "…",
+    return {"mode": "briefing|investigation", "inverter_id": "INV-..", "alert_headline": "…", "probable_cause": "…",
             "fault_type": "insulation|cooling|soiling|sensor|grid|comms|hardware|unknown",
             "confidence": "low|medium|high",
             "evidence": [{"text": "…", "source_type": "incident|manual|weather|cleaning|lesson|readings|"
                                                       "inverter_info|curtailment", "source_id": "…"}],
             "recommended_urgency": "now|next_business_day|planned_visit", "urgency_reason": "…",
-            "field_checklist": ["…"], "warranty_note": "… or null", "lessons_used": ["L-.."],
-            "summary_for_manager": "…"}
+            "warranty_note": "… or null", "lessons_used": ["L-.."], "summary_for_manager": "…",
+            "technician_brief": [{"kind": "bring|check", "text": "…"}]}
 
 
 def investigate(db_path: Path | str, request: dict, now: str, *, label: str,

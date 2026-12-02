@@ -36,7 +36,12 @@ GOOD = {
     ],
     "recommended_urgency": "next_business_day",
     "urgency_reason": "בעיה חוזרת (INC-0024, INC-0033) בזמן גל חום — מעלה מהרצפה.",
-    "field_checklist": ["לבדוק מאוורר", "לנקות מסננים ופתחי אוורור"],
+    "alert_headline": "INV-07 מאבד הספק בשעות החמות — כנראה קירור חוזר",
+    "technician_brief": [
+        {"kind": "bring", "text": "מאוורר חלופי ומסננים לדגם SunVert A-2500"},
+        {"kind": "check", "text": "פתחי האוורור והמסננים של INV-07 — סתומים שוב כמו ב-INC-0033?"},
+        {"kind": "check", "text": "סיבובי המאוורר שהוחלף ב-INC-0024, בשעות החמות"},
+    ],
     "warranty_note": "הממיר באחריות — לפתוח פנייה ל-SunVert A-2500 במקביל.",
     "lessons_used": ["L-01"],
     "summary_for_manager": "INV-07 מאבד {cumulative_loss_ils} בגלל קירור חוזר. מומלץ ביקור ביום העבודה הבא.",
@@ -108,7 +113,7 @@ def test_urgency_below_floor_rejected(ctx):
 
 def test_free_number_rejected(ctx):
     for field, text in [("probable_cause", "ירידה של 7% בשעות החמות"), ("summary_for_manager", "הפסד של כ-540 ₪"),
-                        ("urgency_reason", "נשארו 6 שעות שמש"), ("field_checklist", ["לבדוק 2 מאווררים"])]:
+                        ("urgency_reason", "נשארו 6 שעות שמש"), ("alert_headline", "ירידה של 7% ב-INV-07")]:
         v = check(ctx, mutate(**{field: text}))
         assert not v.ok and not v.checks["numbers"], (field, v.errors)
 
@@ -188,3 +193,13 @@ def test_substitution_drops_repeated_unit():
     assert validator.substitute("פער {p}%", m) == "פער 2.4%"
     assert validator.substitute("פי {x} מהמפרט", m) == "פי 5.0 מהמפרט"
     assert validator.substitute("הפסד {i} ₪.", m) == "הפסד 18,478 ₪."
+
+
+def test_technician_brief_length(ctx):
+    one = mutate(technician_brief=GOOD["technician_brief"][:1])
+    v = check(ctx, one)
+    assert not v.ok and not v.checks["technician_brief"]
+    six = mutate(technician_brief=GOOD["technician_brief"] * 2)
+    assert not check(ctx, six).checks["technician_brief"]
+    v = check(ctx, mutate(technician_brief=[{"kind": "bring", "text": "להביא 3 מסננים"}] * 3))
+    assert not v.checks["numbers"]                                   # numbers rule covers the brief too

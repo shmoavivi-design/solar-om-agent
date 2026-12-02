@@ -44,6 +44,15 @@ head.title(f"{config.SITE_NAME}")
 head.markdown(f"### :material/schedule: יום {WEEKDAYS[now.weekday()]}, {now.day}.{now.month}, {now:%H:%M}")
 
 res = ss.step
+states = [t["state"] for t in res["tiles"].values()]
+with connect(config.WORKING_DB, read_only=True) as conn:
+    site_mw = conn.execute("SELECT SUM(ac_kw) / 1000 FROM readings WHERE ts = ?", (ss.now,)).fetchone()[0] or 0
+kpi = st.container(horizontal=True)
+kpi.metric("ממירים תקינים", f"{states.count('ok')}/{len(states)}", border=True, icon=":material/check_circle:")
+kpi.metric("תקלות", states.count("fault"), border=True, icon=":material/error:")
+kpi.metric("במעקב", states.count("watch"), border=True, icon=":material/visibility:")
+kpi.metric("ייצור האתר עכשיו", f"{site_mw:,.1f} MW", border=True, icon=":material/solar_power:")
+
 for a in res["alerts"]:
     ALERT[a["level"]](a["text"], icon=ALERT_ICON[a["level"]])
 if not res["alerts"] and not res["watchlist"]:
@@ -99,7 +108,7 @@ if ss.request:
         if ss.agent.get("fallback_reason") and not ss.backup_mode:
             st.warning(f"הסוכן החי לא היה זמין ({ss.agent['fallback_reason'][:120]}) — מוצגת הריצה השמורה.",
                        icon=":material/history:")
-        report_card.render(ss.agent)
+        report_card.render(ss.agent, ss.now)
 
         # ------------------------------------------------------------- human in the loop
         with st.container(border=True):
