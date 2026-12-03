@@ -19,8 +19,8 @@ PAGES = Path(__file__).parent / "app_pages"
 pages = [
     st.Page(PAGES / "demo.py", title="הדגמה חיה", icon=":material/play_circle:", url_path="demo", default=True),
     st.Page(PAGES / "data_sources.py", title="מקורות נתונים", icon=":material/database:", url_path="data"),
-    st.Page(PAGES / "architecture.py", title="ארכיטקטורה וסדר עבודה", icon=":material/account_tree:",
+    st.Page(PAGES / "architecture.py", title="התהליך: מהצורך לפתרון", icon=":material/account_tree:",
             url_path="architecture"),
-    st.Page(PAGES / "how_i_worked.py", title="איך עבדתי", icon=":material/route:", url_path="how"),
+    st.Page(PAGES / "how_i_worked.py", title="עבודה עם AI", icon=":material/route:", url_path="how"),
 ]
 st.navigation(pages, position="top").run()

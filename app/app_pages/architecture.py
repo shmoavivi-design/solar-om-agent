@@ -63,7 +63,7 @@ def card(c: dict) -> str:
 
 cards = '<div class="aw-arrow">←</div>'.join(card(c) for c in CARDS)
 
-st.markdown(":material/account_tree: **ארכיטקטורה וסדר עבודה**")   # same head line as every tab
+st.markdown(":material/account_tree: **התהליך: מהצורך לפתרון**")   # same head line as every tab
 
 st.html(f"""<style>
 .aw {{direction:rtl; color:{t['text']}; font-family:inherit;}}

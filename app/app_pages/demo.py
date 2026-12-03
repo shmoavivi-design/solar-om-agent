@@ -165,6 +165,7 @@ def fault_event_body(inv: str) -> None:
     the alert sent to the project manager, the human approval, the note."""
     event_board.timeline(event_board.stage_of(ss))
     event_board.code_box(case, ss.request, watch)
+    event_board.notify_strip((ss.request or case or {}).get("urgency_floor"))     # code action, before the agent
 
     if ss.request and (ss.run_agent or ss.agent):
         with st.container(border=True, key="box_ai"):
@@ -222,6 +223,7 @@ with st.container(border=True):
             if event_board.event_header("info", None, now, "כל האתר", f"{title} — נרשם, לא תקלה"):
                 with st.container(border=True):
                     event_board.code_box(None, None, None, curtailment=cur, summary=summaries[0] if summaries else None)
+                    event_board.notify_strip(None, closed_by_code=True)
         event_board.history_rows(ss.now, exclude={ss.incident_id} if ss.incident_id else set())
 
 # ----------------------------------------------------------------------------- audit log

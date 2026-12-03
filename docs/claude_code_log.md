@@ -297,3 +297,8 @@ The conclusions were identical in all 6 runs, so the prompt didn't need strength
 - Architecture: "הנחה:" (bold) lead + small heading "מה כואב?" over the three people; infrastructure tags merged into "מחבר קיים / לבנות חדש" + a line "אבטחת מידע: גישה מינימלית · קריאה בלבד · בידוד · כל קריאה נרשמת"; building the app: audit log moved into "שמירה על הסוכן", third line "מערכת לומדת: משוב מהשטח · לקחים באישור אדם".
 - How I worked: "שליש אפיון · שליש מימוש · שליש בדיקות"; job-search card and the middle question card reworded.
 - Checked: rehearsal 1→4 in backup mode (no problems), 108 tests.
+
+### Last round before the interview (2026-12-03)
+- Open event: a thin grey strip (a code action) between the code box and the agent box, by the urgency the code set: now → "🔔 נשלחה התראה מיידית למנהל הפרויקט", next business day → "🔔 נכנס לסיכום הבוקר של מנהל הפרויקט", planned visit → "🔔 נכנס לדוח השבועי"; closed by code (scenario 2) → "לא נשלחה התראה: הקוד זיהה הגבלת רשת". Shown with the code box, before the agent. A watch without an urgency yet (scenario 3, days 1–2) has no strip.
+- Tabs renamed: "התהליך: מהצורך לפתרון", "עבודה עם AI" (titles and page heads; URLs unchanged). "עבודה עם AI": the Claude Code line replaced by two bold-titled lines; still fits 1500×800 (ends y≈629).
+- Checked on a separate server (8503 — the user runs 8501): rehearsal 1→4 in backup mode, screenshots of the open event in scenarios 1–3 and both tabs at 1500×800 / 1880×800. Tests: 109.

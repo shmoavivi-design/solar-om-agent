@@ -58,3 +58,11 @@ def test_handled_row_shows_done_not_urgency():
 def test_current_event_starts_closed():
     src = (Path(__file__).resolve().parent.parent / "app" / "demo_state.py").read_text(encoding="utf-8")
     assert "event_open=False" in src
+
+
+def test_notify_strip_follows_the_code_urgency():
+    assert event_board.notify_text("now") == "🔔 נשלחה התראה מיידית למנהל הפרויקט"
+    assert event_board.notify_text("next_business_day") == "🔔 נכנס לסיכום הבוקר של מנהל הפרויקט"
+    assert event_board.notify_text("planned_visit") == "🔔 נכנס לדוח השבועי"
+    assert event_board.notify_text(None, closed_by_code=True) == "לא נשלחה התראה: הקוד זיהה הגבלת רשת"
+    assert event_board.notify_text(None) is None              # watching, no urgency set yet: no strip

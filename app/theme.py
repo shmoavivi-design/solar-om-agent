@@ -69,6 +69,9 @@ def css(t: dict) -> str:
 .ev-legend {{ font-size: .85rem; color: {t['muted']}; }}
 /* grey = code, turquoise = AI — everywhere in the app */
 .st-key-box_code {{ background: rgba(142,160,189,.12) !important; border-color: rgba(142,160,189,.45) !important; }}
+.st-key-notify_strip {{ background: rgba(142,160,189,.12); border: 1px solid rgba(142,160,189,.35); border-radius: 10px;
+  padding: 5px 14px; }}
+.st-key-notify_strip p {{ font-size: .92rem; }}
 .st-key-box_ai {{ background: rgba(34,211,238,.06) !important; border: 1.5px solid {t['accent']} !important; }}
 /* small metric cards inside the manager report: text must fit, never truncate */
 .st-key-mgr_metrics [data-testid="stMetricValue"] {{ font-size: 1rem !important; }}

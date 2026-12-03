@@ -4,7 +4,7 @@
 
 An AI-agent layer that sits **on top of** an existing solar monitoring platform and handles what happens *after* an anomaly is detected: filtering false alarms, applying known rules, investigating the cases no rule explains, briefing the technician, and writing the weekly O&M report.
 
-> **Status:** complete demo: four scenarios end to end, four tabs (live demo, data sources, architecture and order of work, how I worked), backup mode with a deadline for live runs, 108 tests.
+> **Status:** complete demo: four scenarios end to end, four tabs (live demo, data sources, the process: from need to solution, working with AI), backup mode with a deadline for live runs, 109 tests.
 
 ## Screenshots
 
@@ -17,8 +17,8 @@ Every step of every scenario (backup mode) and every tab is in [`docs/screenshot
 | **Scenario 3, hot-hours drop:** INV-07 (strong line) vs. its model median (dashed) and every other inverter (faint); the watchlist ₪ counter crosses 500 ₪ and the agent investigates | ![Scenario 3](docs/screenshots/s3_4_agent_investigation.png) |
 | **Scenario 4, weekly report:** the sent alert to the department head (with the project manager's note) and the report notice; the report itself opens from one collapsed row | ![Weekly report](docs/screenshots/s4_3_report_open.png) |
 | **Data sources:** every store the agents read, the real system it stands for, and the tool that reads it | ![Data sources](docs/screenshots/tab_2_data_sources.png) |
-| **Architecture and order of work:** understanding needs (three people and their questions) → mapping → infrastructure → building the app | ![Architecture](docs/screenshots/tab_3_architecture_1500x800.png) |
-| **How I worked:** the process, the time split, lessons from earlier projects, and the questions that changed the direction | ![How I worked](docs/screenshots/tab_4_how_i_worked_1500x800.png) |
+| **The process: from need to solution:** understanding needs (three people and their questions) → mapping → infrastructure → building the app | ![Architecture](docs/screenshots/tab_3_architecture_1500x800.png) |
+| **Working with AI:** the process, the time split, lessons from earlier projects, and the questions that changed the direction | ![How I worked](docs/screenshots/tab_4_how_i_worked_1500x800.png) |
 
 ---
 
@@ -97,7 +97,7 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt     # Windows (use .venv/bin/ on macOS/Linux)
 
 .venv/Scripts/python -m generator.build                       # build data/baseline.db (~7 s, deterministic)
-.venv/Scripts/python -m pytest                                # 108 tests
+.venv/Scripts/python -m pytest                                # 109 tests
 
 # live agent runs from the command line
 .venv/Scripts/python -m agents.investigator scenario_3        # replays the scenario, then runs the agent
@@ -136,7 +136,7 @@ mcp_server/          read-only MCP tools
 agents/              runner (claude -p), investigator, weekly, backup, prompts/, schemas
 demo_backup/         saved validated runs for backup mode
 app/                 Streamlit UI
-tests/               108 tests
+tests/               109 tests
 docs/claude_code_log.md   how this was built with Claude Code: what went wrong and how it was caught
 SPEC.md              full specification (Hebrew)
 ```

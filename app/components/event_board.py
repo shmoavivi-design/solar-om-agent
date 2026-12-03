@@ -111,6 +111,28 @@ def history_rows(now: str, exclude: set[str]) -> None:
         shown += 1
 
 
+# ----------------------------------------------------------------------------- the code's notification strip
+NOTIFY = {"now": "🔔 נשלחה התראה מיידית למנהל הפרויקט",
+          "next_business_day": "🔔 נכנס לסיכום הבוקר של מנהל הפרויקט",
+          "planned_visit": "🔔 נכנס לדוח השבועי"}
+CLOSED_BY_CODE = "לא נשלחה התראה: הקוד זיהה הגבלת רשת"
+
+
+def notify_text(code_urgency: str | None, closed_by_code: bool = False) -> str | None:
+    """What the code did about notifying the project manager, by the urgency the code set (not the agent's)."""
+    if closed_by_code:
+        return CLOSED_BY_CODE
+    return NOTIFY.get(code_urgency) if code_urgency else None
+
+
+def notify_strip(code_urgency: str | None, closed_by_code: bool = False) -> None:
+    """A thin grey strip (a code action) between the code box and the agent box."""
+    text = notify_text(code_urgency, closed_by_code)
+    if text:
+        with st.container(key="notify_strip"):
+            st.markdown(text)
+
+
 # ----------------------------------------------------------------------------- the two boxes of an open event
 def code_box(case: dict | None, request: dict | None, watch: dict | None, *, curtailment: dict | None = None,
              summary: dict | None = None) -> None:

@@ -35,7 +35,7 @@ learned = "".join(f'<div class="hw-card"><div class="hw-ct">{esc(n)}</div><div c
 questions = "".join(f'<div class="hw-card"><div class="hw-q">"{esc(q)}"</div><div class="hw-now">{arrow} {esc(a)}</div>'
                     f'</div>' for q, a in QUESTIONS)
 
-st.markdown(":material/route: **איך עבדתי**")   # same head line as every tab
+st.markdown(":material/route: **עבודה עם AI**")   # same head line as every tab
 
 st.html(f"""<style>
 .hw {{direction:rtl; color:{t['text']}; font-family:inherit;}}
@@ -50,7 +50,8 @@ st.html(f"""<style>
 .hw-times {{display:flex; gap:9px; margin-top:12px; flex-wrap:wrap; align-items:center; font-size:1rem;}}
 .hw-time {{border:1px solid {t['border']}; border-radius:999px; padding:4px 14px; font-size:1rem; min-width:130px;
   text-align:center;}}
-.hw-small {{font-size:.92rem; color:{t['muted']}; margin-top:10px;}}
+.hw-small {{font-size:1rem; color:{t['muted']}; margin-top:9px;}}
+.hw-small b {{color:{t['text']};}}
 .hw-grid2 {{display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px;}}
 .hw-grid3 {{display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px;}}
 .hw-card {{background:{t['card']}; border:1px solid {t['border']}; border-radius:14px; padding:13px 17px;}}
@@ -63,7 +64,8 @@ st.html(f"""<style>
 <div class="hw-box">
   <div class="hw-flow">{process}</div>
   <div class="hw-times"><span>כיומיים בסך הכול:</span>{time_split}</div>
-  <div class="hw-small">האפליקציה נבנתה עם Claude Code לפי אפיון מלא.</div>
+  <div class="hw-small"><b>שליטה בתהליך, לא תוצר בבת אחת:</b> שלבים קטנים, ובדיקה אחרי כל שלב לפני שממשיכים.</div>
+  <div class="hw-small"><b>הטרייד־אוף:</b> מהירות התוצר מול היכרות עם כל שורת קוד. את הפער סגרתי עם אפיון, טסטים ויומן החלטות.</div>
 </div>
 <div class="hw-sec">מה למדתי מפרויקטים קודמים</div>
 <div class="hw-grid2">{learned}</div>
