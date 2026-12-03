@@ -4,7 +4,7 @@
 
 An AI-agent layer that sits **on top of** an existing solar monitoring platform and handles what happens *after* an anomaly is detected: filtering false alarms, applying known rules, investigating the cases no rule explains, briefing the technician, and writing the weekly O&M report.
 
-> **Status:** complete demo: four scenarios end to end, four tabs (live demo, data sources, the process: from need to solution, working with AI), backup mode with a deadline for live runs, 109 tests.
+> **Status:** complete demo: four scenarios end to end, four tabs (live demo, data sources, the process: from need to solution, working with AI), backup mode with a deadline for live runs, 110 tests.
 
 ## Screenshots
 
@@ -97,7 +97,7 @@ python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt     # Windows (use .venv/bin/ on macOS/Linux)
 
 .venv/Scripts/python -m generator.build                       # build data/baseline.db (~7 s, deterministic)
-.venv/Scripts/python -m pytest                                # 109 tests
+.venv/Scripts/python -m pytest                                # 110 tests
 
 # live agent runs from the command line
 .venv/Scripts/python -m agents.investigator scenario_3        # replays the scenario, then runs the agent
@@ -136,7 +136,7 @@ mcp_server/          read-only MCP tools
 agents/              runner (claude -p), investigator, weekly, backup, prompts/, schemas
 demo_backup/         saved validated runs for backup mode
 app/                 Streamlit UI
-tests/               109 tests
+tests/               110 tests
 docs/claude_code_log.md   how this was built with Claude Code: what went wrong and how it was caught
 SPEC.md              full specification (Hebrew)
 ```

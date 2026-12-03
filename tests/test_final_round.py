@@ -142,3 +142,12 @@ def test_raise_tag_in_plain_words(tmp_path, monkeypatch):
     assert tag == "הועלה מ'ביקור מתוכנן': בעיה חוזרת וגל חום"
     assert "רצפ" not in tag
     assert "רצפ" not in report_card.plain("הרצפה היא עכשיו ואני לא מוריד אותה; רצפת הקוד")
+
+
+def test_updated_notice_only_when_the_agent_raised():
+    from app.components import report_card
+    assert report_card.updated_notice(backup.load("scenario_3")) == "🔔 עודכן: נכנס לסיכום הבוקר של מנהל הפרויקט"
+    assert report_card.updated_notice(backup.load("scenario_1")) is None          # stayed at "now"
+    v = backup.load("scenario_3")
+    v["rendered"] = dict(v["rendered"], recommended_urgency="now")
+    assert report_card.updated_notice(v) == "🔔 עודכן: נשלחה התראה מיידית למנהל הפרויקט"

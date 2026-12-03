@@ -81,6 +81,18 @@ def plain(text: str) -> str:
     return text
 
 
+UPDATED = {"now": "🔔 עודכן: נשלחה התראה מיידית למנהל הפרויקט",
+           "next_business_day": "🔔 עודכן: נכנס לסיכום הבוקר של מנהל הפרויקט"}
+
+
+def updated_notice(view: dict) -> str | None:
+    """When the agent raised the urgency above the code's level, the notification changes with it."""
+    r, floor = view["rendered"], view["request"].get("urgency_floor")
+    if floor and rank(r["recommended_urgency"]) > rank(floor):
+        return UPDATED.get(r["recommended_urgency"])
+    return None
+
+
 def findings(view: dict, now: str) -> None:
     """The agent's findings at a glance: diagnosis, confidence, urgency (with the plain-words tag next to it when
     the agent raised the level the code set), and the probable cause."""
@@ -92,6 +104,8 @@ def findings(view: dict, now: str) -> None:
     cols[1].metric("ביטחון", CONF_HE[r["confidence"]], border=True)
     cols[2].metric("דחיפות", LABELS_HE[r["recommended_urgency"]], border=True,
                    delta=raise_tag(view, now) if raised else None, delta_color="orange", delta_arrow="up")
+    if notice := updated_notice(view):
+        st.markdown(notice)
     st.markdown(f"**סיבה משוערת:** {r['probable_cause']}")
 
 
